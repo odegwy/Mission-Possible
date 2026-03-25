@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="−10KG">
+<meta name="theme-color" content="#07080f">
+<title>OPERATION: −10KG</title>
+
+<style>
+:root {
+  --bg: #07080f;
+  --surface: #0f1018;
+  --surface2: #181924;
+  --border: #1e1f30;
+  --accent: #39ff8a;
+  --accent2: #ff5e3a;
+  --accent3: #7b61ff;
+  --text: #eeeef8;
+  --muted: #5a5a7a;
+  --gold: #ffc740;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+  background-image: radial-gradient(ellipse at 15% 0%, #0b1a10 0%, transparent 55%),
+                    radial-gradient(ellipse at 85% 100%, #110a1f 0%, transparent 55%);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  -webkit-overflow-scrolling: touch;
+}
+.container { max-width: 900px; margin: 0 auto; padding: 0 18px calc(80px + env(safe-area-inset-bottom)); }
+@media (hover: none) { .btn-sm:hover, .tab:hover { color: inherit; border-color: var(--border); } }
+
+/* HEADER */
+.header { text-align: center; padding: 44px 20px 28px; }
+.header-eyebrow { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 11px; letter-spacing: 4px; color: var(--accent); text-transform: uppercase; margin-bottom: 10px; }
+.header h1 { font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif; letter-spacing: 1px; font-size: clamp(54px, 13vw, 108px); line-height: 0.88; background: linear-gradient(140deg, #fff 25%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.header-sub { font-size: 13px; color: var(--muted); margin-top: 12px; }
+.header-stats { display: flex; justify-content: center; gap: 28px; margin-top: 24px; flex-wrap: wrap; }
+.hstat-val { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 22px; font-weight: 700; color: var(--accent); }
+.hstat-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+/* XP */
+.xp-section { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px; margin-bottom: 20px; }
+.xp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.xp-level { font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif; letter-spacing: 1px; font-size: 30px; color: var(--gold); letter-spacing: 2px; }
+.xp-count { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 13px; color: var(--accent); }
+.xp-bar-track { background: var(--border); border-radius: 99px; height: 10px; overflow: hidden; }
+.xp-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent3), var(--accent)); transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+.xp-next { font-size: 11px; color: var(--muted); margin-top: 7px; }
+
+/* TABS */
+.tabs { display: flex; gap: 5px; margin-bottom: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 5px; }
+.tab { flex: 1; padding: 9px 4px; text-align: center; font-size: 12px; font-weight: 600; border-radius: 8px; cursor: pointer; color: var(--muted); transition: all 0.2s; border: none; background: transparent; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; letter-spacing: 0.5px; }
+.tab.active { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.tab:hover:not(.active) { color: var(--text); }
+.panel { display: none; }
+.panel.active { display: block; }
+
+/* WEEK / DAYS */
+.week-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.week-title { font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif; letter-spacing: 1px; font-size: 26px; letter-spacing: 1px; }
+.week-nav { display: flex; gap: 7px; }
+.btn-sm { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 13px; font-size: 12px; cursor: pointer; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; transition: border-color 0.2s; }
+.btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+.days-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin-bottom: 22px; }
+.day-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 11px 4px; text-align: center; cursor: pointer; transition: all 0.2s; }
+.day-card:hover { border-color: var(--accent3); }
+.day-card.active-day { border-color: var(--accent); }
+.day-card.completed { background: #0b1d10; border-color: var(--accent); }
+.day-card.rest-day { background: #16101c; border-color: #2a1a38; }
+.day-name { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.day-num { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 17px; font-weight: 700; margin: 3px 0; }
+.day-type { font-size: 9px; color: var(--accent3); }
+.day-card.completed .day-type { color: var(--accent); }
+.day-check { font-size: 14px; margin-top: 3px; }
+
+/* TODAY CARD */
+.today-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 22px; }
+.today-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px 14px; border-bottom: 1px solid var(--border); }
+.today-title { font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif; letter-spacing: 1px; font-size: 24px; letter-spacing: 1px; }
+.today-badge { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 11px; padding: 4px 10px; border-radius: 99px; background: var(--accent3)22; color: var(--accent3); border: 1px solid var(--accent3)44; }
+.today-badge.cardio { background: var(--accent2)22; color: var(--accent2); border-color: var(--accent2)44; }
+.today-badge.rest { background: #ffffff0d; color: var(--muted); border-color: var(--border); }
+.exercise-list { padding: 0 22px 18px; }
+.exercise-item { display: flex; align-items: center; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--border); }
+.exercise-item:last-child { border-bottom: none; }
+.ex-check { width: 24px; height: 24px; border: 2px solid var(--border); border-radius: 6px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: all 0.2s; background: transparent; }
+.ex-check.done { background: var(--accent); border-color: var(--accent); color: #07080f; font-weight: 700; }
+.ex-info { flex: 1; }
+.ex-name { font-weight: 600; font-size: 14px; }
+.ex-detail { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.ex-xp { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 11px; color: var(--accent); padding: 3px 8px; background: var(--accent)12; border-radius: 99px; white-space: nowrap; }
+.complete-btn { display: block; width: calc(100% - 44px); margin: 0 22px 18px; padding: 13px; background: linear-gradient(135deg, var(--accent3), var(--accent)); color: #07080f; font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif; letter-spacing: 1px; font-size: 19px; letter-spacing: 2px; border: none; border-radius: 10px; cursor: pointer; transition: opacity 0.2s, transform 0.1s; }
+.complete-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+.complete-btn:active { transform: translateY(0); }
+.complete-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; background: var(--surface2); color: var(--accent); border: 1px solid var(--accent); }
+
+/* NUTRITION */
+.nutrition-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 22px; }
+.macro-card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 16px 18px; }
+.macro-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+.macro-val { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 26px; font-weight: 700; }
+.macro-val.cal { color: var(--accent2); }
+.macro-val.prot { color: var(--accent); }
+.macro-val.carb { color: var(--accent3); }
+.macro-val.fat { color: var(--gold); }
+.macro-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.meal-section { margin-bottom: 22px; }
+.section-title { font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif; letter-spacing: 1px; font-size: 20px; letter-spacing: 1px; margin-bottom: 11px; color: var(--muted); }
+.section-title span { color: var(--text); }
+.meal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 15px 18px; margin-bottom: 9px; }
+.meal-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.meal-name { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+.meal-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.meal-macros { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+.mpill { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 11px; padding: 3px 8px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); }
+.mpill.kcal { color: var(--accent2); border-color: var(--accent2)44; }
+.mpill.p { color: var(--accent); border-color: var(--accent)44; }
+.meal-effort { font-size: 11px; padding: 3px 9px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
+.effort-easy { background: var(--accent)15; color: var(--accent); }
+.effort-med { background: var(--gold)15; color: var(--gold); }
+
+/* ACHIEVEMENTS */
+.achievements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 11px; margin-bottom: 22px; }
+.achievement { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 16px 14px; text-align: center; opacity: 0.35; filter: grayscale(1); transition: all 0.3s; }
+.achievement.unlocked { opacity: 1; filter: none; border-color: var(--gold)55; background: #1a150a; }
+.achievement-icon { font-size: 30px; margin-bottom: 7px; }
+.achievement-name { font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+.achievement-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.achievement.unlocked .achievement-name { color: var(--gold); }
+
+/* PROGRESS */
+.weight-tracker { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; margin-bottom: 14px; }
+.weight-row { display: flex; gap: 9px; margin-bottom: 12px; }
+.weight-input { flex: 1; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 13px; color: var(--text); font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 16px; outline: none; transition: border-color 0.2s; }
+.weight-input:focus { border-color: var(--accent); }
+.log-btn { background: var(--accent); color: #07080f; border: none; border-radius: 8px; padding: 10px 18px; font-weight: 700; font-size: 13px; cursor: pointer; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; transition: opacity 0.2s; }
+.log-btn:hover { opacity: 0.85; }
+.weight-entry { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.weight-entry:last-child { border-bottom: none; }
+.we-date { color: var(--muted); font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 11px; }
+.we-val { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-weight: 700; }
+.we-delta.down { color: var(--accent); }
+.we-delta.up { color: var(--accent2); }
+.overall-progress { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; }
+.progress-bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 7px; }
+.progress-bar-track { background: var(--border); border-radius: 99px; height: 13px; overflow: hidden; margin-bottom: 5px; }
+.progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent2), var(--gold)); border-radius: 99px; transition: width 0.8s cubic-bezier(.4,0,.2,1); }
+.progress-note { font-size: 12px; color: var(--muted); }
+
+/* PLAN */
+.plan-block { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; margin-bottom: 14px; }
+.plan-block-title { font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif; letter-spacing: 1px; font-size: 19px; letter-spacing: 1px; margin-bottom: 11px; color: var(--accent3); }
+.plan-row { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; align-items: flex-start; }
+.plan-row:last-child { border-bottom: none; }
+.plan-day-label { font-family: 'SF Mono', 'Courier New', 'Courier', monospace; font-size: 11px; color: var(--accent); width: 30px; flex-shrink: 0; padding-top: 2px; }
+.plan-row-title { font-weight: 600; }
+.plan-row-detail { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+
+/* TOAST & XP POPUP */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(70px); background: var(--surface2); border: 1px solid var(--accent); border-radius: 11px; padding: 12px 22px; font-size: 14px; font-weight: 600; color: var(--accent); z-index: 999; transition: transform 0.4s cubic-bezier(.4,0,.2,1), opacity 0.4s; opacity: 0; pointer-events: none; text-align: center; white-space: nowrap; }
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+.xp-popup { position: fixed; font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif; letter-spacing: 1px; font-size: 26px; color: var(--gold); pointer-events: none; z-index: 998; opacity: 0; }
+.xp-popup.animate { animation: floatUp 1.2s ease-out forwards; }
+@keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-70px) scale(1.3); } }
+
+@media (max-width: 580px) {
+  .nutrition-grid { grid-template-columns: 1fr 1fr; }
+  .days-grid { gap: 4px; }
+  .day-card { padding: 8px 2px; }
+  .day-num { font-size: 14px; }
+  .achievements-grid { grid-template-columns: repeat(2, 1fr); }
+  .header-stats { gap: 18px; }
+  .tab { font-size: 10px; padding: 8px 2px; }
+}
+
+/* ── ONBOARDING ─────────────────────────────────────────── */
+#onboarding {
+  position: fixed; inset: 0; z-index: 1000;
+  background: var(--bg);
+  background-image: radial-gradient(ellipse at 20% 10%, #0b1f12 0%, transparent 50%),
+                    radial-gradient(ellipse at 80% 90%, #130a20 0%, transparent 50%);
+  display: flex; flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow: hidden;
+}
+#onboarding.hidden { display: none; }
+
+.ob-slides { flex: 1; position: relative; overflow: hidden; }
+.ob-slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 32px 28px;
+  opacity: 0; transform: translateX(60px);
+  transition: opacity 0.4s ease, transform 0.4s ease;
+  pointer-events: none;
+}
+.ob-slide.active { opacity: 1; transform: translateX(0); pointer-events: all; }
+.ob-slide.exit { opacity: 0; transform: translateX(-60px); }
+
+.ob-icon { font-size: 64px; margin-bottom: 20px; line-height: 1; }
+.ob-title {
+  font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif;
+  font-size: clamp(32px, 8vw, 52px);
+  line-height: 1;
+  text-align: center;
+  background: linear-gradient(140deg, #fff 20%, var(--accent) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+}
+.ob-sub {
+  font-size: 15px; color: var(--muted); text-align: center;
+  line-height: 1.6; max-width: 320px; margin-bottom: 32px;
+}
+.ob-sub strong { color: var(--text); }
+
+/* Input fields */
+.ob-form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+.ob-field { display: flex; flex-direction: column; gap: 6px; }
+.ob-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+.ob-input {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px;
+  color: var(--text); font-size: 16px; outline: none;
+  font-family: 'SF Mono', 'Courier New', monospace;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.ob-input:focus { border-color: var(--accent); }
+.ob-input::placeholder { color: var(--muted); }
+
+/* Select buttons */
+.ob-options { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 340px; }
+.ob-opt {
+  flex: 1; min-width: 120px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px 16px;
+  color: var(--muted); font-size: 13px; font-weight: 600;
+  cursor: pointer; text-align: center;
+  transition: all 0.2s; font-family: inherit;
+}
+.ob-opt:hover { border-color: var(--accent3); color: var(--text); }
+.ob-opt.selected { background: var(--accent3)22; border-color: var(--accent3); color: var(--accent3); }
+.ob-opt.selected-green { background: var(--accent)15; border-color: var(--accent); color: var(--accent); }
+
+/* Feature highlights */
+.ob-features { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 320px; }
+.ob-feat { display: flex; align-items: center; gap: 14px; }
+.ob-feat-icon { font-size: 28px; flex-shrink: 0; width: 44px; text-align: center; }
+.ob-feat-text { font-size: 14px; color: var(--muted); line-height: 1.4; }
+.ob-feat-text strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 15px; }
+
+/* Progress dots */
+.ob-dots { display: flex; gap: 8px; justify-content: center; padding: 16px 0 8px; }
+.ob-dot { width: 6px; height: 6px; border-radius: 99px; background: var(--border); transition: all 0.3s; }
+.ob-dot.active { width: 20px; background: var(--accent); }
+
+/* Bottom bar */
+.ob-bottom { padding: 16px 28px 24px; display: flex; flex-direction: column; gap: 10px; }
+.ob-btn-primary {
+  width: 100%; padding: 16px;
+  background: linear-gradient(135deg, var(--accent3), var(--accent));
+  color: #07080f; font-family: 'Impact', 'Arial Narrow', 'Arial Black', sans-serif;
+  font-size: 20px; letter-spacing: 2px; border: none; border-radius: 14px;
+  cursor: pointer; transition: opacity 0.2s, transform 0.1s;
+}
+.ob-btn-primary:hover { opacity: 0.88; }
+.ob-btn-primary:active { transform: scale(0.98); }
+.ob-btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
+.ob-btn-skip {
+  background: none; border: none; color: var(--muted);
+  font-size: 13px; cursor: pointer; padding: 4px; font-family: inherit;
+}
+.ob-btn-skip:hover { color: var(--text); }
+
+/* Error */
+.ob-error { font-size: 12px; color: var(--accent2); text-align: center; min-height: 16px; }
+
+/* Summary card */
+.ob-summary {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px 22px; width: 100%; max-width: 340px;
+}
+.ob-summary-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.ob-summary-row:last-child { border-bottom: none; }
+.ob-summary-key { color: var(--muted); }
+.ob-summary-val { font-family: 'SF Mono', 'Courier New', monospace; font-weight: 700; color: var(--accent); }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════ ONBOARDING ══════════ -->
+<div id="onboarding">
+  <div class="ob-slides">
+
+    <!-- SLIDE 0: Welcome -->
+    <div class="ob-slide active" id="ob-slide-0">
+      <div class="ob-icon">⚔️</div>
+      <div class="ob-title">READY TO<br>TRANSFORM?</div>
+      <div class="ob-sub">A <strong>10-week mission</strong> to lose fat, build muscle, and level up — with a tracker that makes it feel like a game.</div>
+      <div class="ob-features">
+        <div class="ob-feat"><div class="ob-feat-icon">🏋️</div><div class="ob-feat-text"><strong>Custom workout plan</strong>Bodyweight, 5 days/week, built around you</div></div>
+        <div class="ob-feat"><div class="ob-feat-icon">🥗</div><div class="ob-feat-text"><strong>Personalised nutrition</strong>Calories & meals calculated to your stats</div></div>
+        <div class="ob-feat"><div class="ob-feat-icon">🎮</div><div class="ob-feat-text"><strong>XP, levels & medals</strong>Stay motivated with real progress rewards</div></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 1: Name -->
+    <div class="ob-slide" id="ob-slide-1">
+      <div class="ob-icon">👤</div>
+      <div class="ob-title">WHAT'S YOUR<br>NAME?</div>
+      <div class="ob-sub">We'll use it to personalise your mission.</div>
+      <div class="ob-form">
+        <div class="ob-field">
+          <label class="ob-label">First name</label>
+          <input class="ob-input" id="ob-name" type="text" placeholder="e.g. Marco" autocomplete="given-name">
+        </div>
+      </div>
+      <div class="ob-error" id="ob-err-1"></div>
+    </div>
+
+    <!-- SLIDE 2: Stats -->
+    <div class="ob-slide" id="ob-slide-2">
+      <div class="ob-icon">📊</div>
+      <div class="ob-title">YOUR<br>STATS</div>
+      <div class="ob-sub">Used to calculate your exact calorie target and protein goal.</div>
+      <div class="ob-form">
+        <div class="ob-field">
+          <label class="ob-label">Age</label>
+          <input class="ob-input" id="ob-age" type="number" placeholder="e.g. 28" min="16" max="80">
+        </div>
+        <div class="ob-field">
+          <label class="ob-label">Current weight (kg)</label>
+          <input class="ob-input" id="ob-weight" type="number" placeholder="e.g. 82.9" step="0.1" min="40" max="300">
+        </div>
+        <div class="ob-field">
+          <label class="ob-label">Height (cm)</label>
+          <input class="ob-input" id="ob-height" type="number" placeholder="e.g. 170" min="100" max="250">
+        </div>
+      </div>
+      <div class="ob-error" id="ob-err-2"></div>
+    </div>
+
+    <!-- SLIDE 3: Goal -->
+    <div class="ob-slide" id="ob-slide-3">
+      <div class="ob-icon">🎯</div>
+      <div class="ob-title">HOW MUCH<br>TO LOSE?</div>
+      <div class="ob-sub">Pick your target. We'll set the deficit and timeline.</div>
+      <div class="ob-options" id="ob-goal-opts">
+        <button class="ob-opt" data-val="5" data-action="goal" data-val="5">−5kg<br><span style="font-size:10px;color:var(--muted)">~6 weeks</span></button>
+        <button class="ob-opt" data-val="8" data-action="goal" data-val="8">−8kg<br><span style="font-size:10px;color:var(--muted)">~9 weeks</span></button>
+        <button class="ob-opt" data-val="10" data-action="goal" data-val="10">−10kg<br><span style="font-size:10px;color:var(--muted)">~10 weeks</span></button>
+        <button class="ob-opt" data-val="15" data-action="goal" data-val="15">−15kg<br><span style="font-size:10px;color:var(--muted)">~15 weeks</span></button>
+      </div>
+      <div class="ob-error" id="ob-err-3"></div>
+    </div>
+
+    <!-- SLIDE 4: Activity -->
+    <div class="ob-slide" id="ob-slide-4">
+      <div class="ob-icon">🪑</div>
+      <div class="ob-title">DAILY<br>ACTIVITY?</div>
+      <div class="ob-sub">Outside of workouts — affects your calorie calculation.</div>
+      <div class="ob-options" id="ob-activity-opts">
+        <button class="ob-opt" data-val="1.25" data-action="activity" data-val="1.25">🪑 Desk job<br><span style="font-size:10px;color:var(--muted)">Mostly sitting</span></button>
+        <button class="ob-opt" data-val="1.375" data-action="activity" data-val="1.375">🚶 Light<br><span style="font-size:10px;color:var(--muted)">Some walking</span></button>
+        <button class="ob-opt" data-val="1.55" data-action="activity" data-val="1.55">🏃 Active<br><span style="font-size:10px;color:var(--muted)">On feet a lot</span></button>
+        <button class="ob-opt" data-val="1.725" data-action="activity" data-val="1.725">⚡ Very active<br><span style="font-size:10px;color:var(--muted)">Physical job</span></button>
+      </div>
+      <div class="ob-error" id="ob-err-4"></div>
+    </div>
+
+    <!-- SLIDE 5: Your Plan Summary -->
+    <div class="ob-slide" id="ob-slide-5">
+      <div class="ob-icon">🚀</div>
+      <div class="ob-title">YOUR<br>MISSION</div>
+      <div class="ob-sub" id="ob-summary-sub">Here's what we calculated for you.</div>
+      <div class="ob-summary" id="ob-summary-card">
+        <div class="ob-summary-row"><span class="ob-summary-key">Daily calories</span><span class="ob-summary-val" id="os-cal">—</span></div>
+        <div class="ob-summary-row"><span class="ob-summary-key">Protein target</span><span class="ob-summary-val" id="os-prot">—</span></div>
+        <div class="ob-summary-row"><span class="ob-summary-key">Weekly deficit</span><span class="ob-summary-val" id="os-deficit">—</span></div>
+        <div class="ob-summary-row"><span class="ob-summary-key">Goal weight</span><span class="ob-summary-val" id="os-goal">—</span></div>
+        <div class="ob-summary-row"><span class="ob-summary-key">Timeline</span><span class="ob-summary-val" id="os-weeks">—</span></div>
+        <div class="ob-summary-row"><span class="ob-summary-key">Workout days</span><span class="ob-summary-val">5 / week</span></div>
+      </div>
+    </div>
+
+  </div><!-- /ob-slides -->
+
+  <!-- Dots -->
+  <div class="ob-dots" id="ob-dots">
+    <div class="ob-dot active"></div>
+    <div class="ob-dot"></div>
+    <div class="ob-dot"></div>
+    <div class="ob-dot"></div>
+    <div class="ob-dot"></div>
+    <div class="ob-dot"></div>
+  </div>
+
+  <!-- Bottom CTA -->
+  <div class="ob-bottom">
+    <button class="ob-btn-primary" id="ob-next-btn" >LET'S GO</button>
+    <button class="ob-btn-skip" id="ob-skip-btn" id="ob-skip-btn-el">Skip onboarding</button>
+  </div>
+</div><!-- /onboarding -->
+
+
+<div class="container" id="main-app" style="display:none">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-eyebrow">▸ MISSION ACTIVE · 10 WEEKS · START: 82.9KG</div>
+    <h1>OPERATION<br>−10KG</h1>
+    <div class="header-sub">28yo · Male · 170cm · 82.9kg → 72.9kg · 26.7% BF</div>
+    <div class="header-stats">
+      <div class="hstat"><div class="hstat-val" id="stat-days-done">0</div><div class="hstat-label">Days Done</div></div>
+      <div class="hstat"><div class="hstat-val" id="stat-streak">0🔥</div><div class="hstat-label">Streak</div></div>
+      <div class="hstat"><div class="hstat-val" id="stat-lost">0.0kg</div><div class="hstat-label">Lost</div></div>
+      <div class="hstat"><div class="hstat-val" id="stat-xp-total">0</div><div class="hstat-label">Total XP</div></div>
+    </div>
+  </div>
+
+  <!-- XP BAR -->
+  <div class="xp-section">
+    <div class="xp-top">
+      <div>
+        <div style="font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Current Level</div>
+        <div class="xp-level" id="xp-level-label">LVL 1 — ROOKIE</div>
+      </div>
+      <div class="xp-count" id="xp-count-label">0 / 500 XP</div>
+    </div>
+    <div class="xp-bar-track"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+    <div class="xp-next" id="xp-next-label">500 XP to reach LVL 2 — CONTENDER</div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="today">TODAY</button>
+    <button class="tab" data-tab="nutrition">NUTRITION</button>
+    <button class="tab" data-tab="plan">PLAN</button>
+    <button class="tab" data-tab="progress">PROGRESS</button>
+    <button class="tab" data-tab="achievements">MEDALS</button>
+  </div>
+
+  <!-- ══════════ TODAY ══════════ -->
+  <div class="panel active" id="panel-today">
+    <div class="week-header">
+      <div class="week-title" id="week-label">WEEK 1</div>
+      <div class="week-nav">
+        <button class="btn-sm" data-week="-1">← Prev</button>
+        <button class="btn-sm" data-week="1">Next →</button>
+      </div>
+    </div>
+    <div class="days-grid" id="days-grid"></div>
+    <div id="today-card"></div>
+  </div>
+
+  <!-- ══════════ NUTRITION ══════════ -->
+  <div class="panel" id="panel-nutrition">
+    <div class="nutrition-grid">
+      <div class="macro-card"><div class="macro-label">Daily Calories</div><div class="macro-val cal">1,750</div><div class="macro-sub">kcal target (−700 deficit)</div></div>
+      <div class="macro-card"><div class="macro-label">Protein</div><div class="macro-val prot">150g</div><div class="macro-sub">~2.5g per kg lean mass</div></div>
+      <div class="macro-card"><div class="macro-label">Carbs</div><div class="macro-val carb">140g</div><div class="macro-sub">fuel for workouts</div></div>
+      <div class="macro-card"><div class="macro-label">Fat</div><div class="macro-val fat">60g</div><div class="macro-sub">hormones & satiety</div></div>
+    </div>
+
+    <div class="meal-section">
+      <div class="section-title">🌅 <span>BREAKFAST</span> — pick one</div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Greek Yoghurt Power Bowl</div><div class="meal-desc">500g low-fat Greek yoghurt + 1 scoop whey + berries + 1 tbsp peanut butter</div></div><span class="meal-effort effort-easy">⚡ 2 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~480 kcal</span><span class="mpill p">~55g protein</span><span class="mpill">~28g carbs</span><span class="mpill">~12g fat</span></div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">3-Egg Omelette + Toast</div><div class="meal-desc">3 whole eggs + 2 whites scrambled with spinach, 2 slices wholegrain toast</div></div><span class="meal-effort effort-med">🍳 8 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~420 kcal</span><span class="mpill p">~35g protein</span><span class="mpill">~32g carbs</span><span class="mpill">~14g fat</span></div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Cottage Cheese & Rice Cakes</div><div class="meal-desc">250g low-fat cottage cheese + 4 rice cakes + sliced cucumber + salt & pepper</div></div><span class="meal-effort effort-easy">⚡ 2 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~320 kcal</span><span class="mpill p">~38g protein</span><span class="mpill">~30g carbs</span><span class="mpill">~5g fat</span></div>
+      </div>
+    </div>
+
+    <div class="meal-section">
+      <div class="section-title">☀️ <span>LUNCH</span> — pick one</div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Rotisserie Chicken + Microwaved Rice</div><div class="meal-desc">200g supermarket rotisserie chicken breast + 150g microwaved rice + side salad</div></div><span class="meal-effort effort-easy">⚡ 3 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~500 kcal</span><span class="mpill p">~52g protein</span><span class="mpill">~45g carbs</span><span class="mpill">~8g fat</span></div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">High-Protein Turkey Wrap</div><div class="meal-desc">2 wholegrain wraps + 200g turkey slices + 50g low-fat cheese + spinach + mustard</div></div><span class="meal-effort effort-easy">⚡ 4 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~480 kcal</span><span class="mpill p">~48g protein</span><span class="mpill">~38g carbs</span><span class="mpill">~10g fat</span></div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Restaurant-Friendly Order</div><div class="meal-desc">Grilled chicken or fish + salad or steamed veg. No creamy sauces. Extra protein over fries.</div></div><span class="meal-effort effort-easy">🍽️ Eat out</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~450–550 kcal</span><span class="mpill p">~40–50g protein</span><span class="mpill">~30g carbs</span><span class="mpill">~12g fat</span></div>
+      </div>
+    </div>
+
+    <div class="meal-section">
+      <div class="section-title">🌙 <span>DINNER</span> — pick one</div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Pan-Fried Salmon + Broccoli</div><div class="meal-desc">200g salmon fillet (4 min each side) + frozen broccoli microwaved + lemon squeeze</div></div><span class="meal-effort effort-med">🍳 12 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~480 kcal</span><span class="mpill p">~46g protein</span><span class="mpill">~8g carbs</span><span class="mpill">~28g fat</span></div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Lean Beef Stir-Fry</div><div class="meal-desc">200g extra-lean beef mince + frozen stir-fry veg bag + soy sauce + 100g microwaved rice</div></div><span class="meal-effort effort-med">🍳 15 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~520 kcal</span><span class="mpill p">~48g protein</span><span class="mpill">~38g carbs</span><span class="mpill">~14g fat</span></div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Tuna & Egg Salad Bowl</div><div class="meal-desc">2 cans tuna in water + 3 hard-boiled eggs + cucumber + cherry tomatoes + olive oil</div></div><span class="meal-effort effort-easy">⚡ 5 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~420 kcal</span><span class="mpill p">~55g protein</span><span class="mpill">~8g carbs</span><span class="mpill">~18g fat</span></div>
+      </div>
+    </div>
+
+    <div class="meal-section">
+      <div class="section-title">🎯 <span>SNACKS</span> — 1–2 if needed</div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Protein Shake + Apple</div><div class="meal-desc">1 scoop whey in water + 1 medium apple</div></div><span class="meal-effort effort-easy">⚡ 1 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~200 kcal</span><span class="mpill p">~25g protein</span></div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Boiled Eggs</div><div class="meal-desc">2–3 boiled eggs with salt — prep a batch on Sundays</div></div><span class="meal-effort effort-easy">⚡ prep ahead</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~140–210 kcal</span><span class="mpill p">~12–18g protein</span></div>
+      </div>
+      <div class="meal-card">
+        <div class="meal-top"><div><div class="meal-name">Skyr / Low-fat Yoghurt</div><div class="meal-desc">200g Skyr with cinnamon — very high protein, very filling</div></div><span class="meal-effort effort-easy">⚡ 1 min</span></div>
+        <div class="meal-macros"><span class="mpill kcal">~130 kcal</span><span class="mpill p">~20g protein</span></div>
+      </div>
+    </div>
+
+    <div class="plan-block" style="margin-bottom:22px">
+      <div class="plan-block-title" style="color:var(--accent2)">⚠️ KEY NUTRITION RULES</div>
+      <div class="plan-row"><div class="plan-day-label">01</div><div><div class="plan-row-title">Hit 150g protein every single day</div><div class="plan-row-detail">Non-negotiable. Protein protects muscle during fat loss. If you miss calories, miss carbs — never protein.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">02</div><div><div class="plan-row-title">Drink 3L+ water daily</div><div class="plan-row-detail">Kills fake hunger, improves performance, aids fat loss. Add electrolytes if feeling flat or getting headaches.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">03</div><div><div class="plan-row-title">Eating out: protein-first strategy</div><div class="plan-row-detail">Order highest-protein option. Avoid liquid calories — alcohol pauses fat loss completely. Sushi, grilled meats, sashimi are your best friends.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">04</div><div><div class="plan-row-title">One free MEAL per week — not a free day</div><div class="plan-row-detail">One off-plan meal helps adherence. An entire off day can erase 3 days of deficit.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">05</div><div><div class="plan-row-title">Weigh yourself every morning</div><div class="plan-row-detail">After waking, after toilet, before eating. Use weekly average — daily swings are water weight, not fat.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PLAN ══════════ -->
+  <div class="panel" id="panel-plan">
+    <div class="plan-block">
+      <div class="plan-block-title">📊 YOUR NUMBERS</div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--gold)">BMR</div><div><div class="plan-row-title">~1,780 kcal/day</div><div class="plan-row-detail">Calories your body burns at complete rest (Mifflin-St Jeor formula)</div></div></div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--gold)">TDEE</div><div><div class="plan-row-title">~2,450 kcal/day</div><div class="plan-row-detail">Total burn including sedentary desk job + 5x weekly workouts</div></div></div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent2)">EAT</div><div><div class="plan-row-title">1,750 kcal/day target</div><div class="plan-row-detail">~700 kcal daily deficit = ~0.9–1kg lost per week if consistent</div></div></div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent)">BF%</div><div><div class="plan-row-title">26.7% → ~19–20% in 10 weeks</div><div class="plan-row-detail">Lean mass ~60.7kg. Protecting this is the entire game — hence 150g protein daily.</div></div></div>
+    </div>
+
+    <div class="plan-block">
+      <div class="plan-block-title">🏋️ WEEKLY WORKOUT SCHEDULE</div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent)">DAY A</div><div><div class="plan-row-title">Upper Body Push + Core</div><div class="plan-row-detail">Push-ups · Pike push-ups · Tricep dips · Plank · Dead bug · Diamond push-ups</div></div></div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent3)">DAY B</div><div><div class="plan-row-title">Lower Body Strength</div><div class="plan-row-detail">Squats · Reverse lunges · Glute bridges · Calf raises · Wall sit · Jump squats</div></div></div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent2)">DAY C</div><div><div class="plan-row-title">Cardio + Active Recovery</div><div class="plan-row-detail">35–45 min brisk walk or jog + full stretch routine. Burns extra calories, aids recovery.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent)">DAY D</div><div><div class="plan-row-title">Upper Body Pull + Core</div><div class="plan-row-detail">Table rows · Superman hold · Reverse snow angels · Bicycle crunches · Leg raises</div></div></div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent2)">DAY E</div><div><div class="plan-row-title">Full Body HIIT Circuit</div><div class="plan-row-detail">Burpees · Jump squats · Mountain climbers · Push-up to downdog · High knees. 40s on / 20s off × 4 rounds.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label" style="color:var(--muted)">REST</div><div><div class="plan-row-title">2 Rest Days — your choice, flexible</div><div class="plan-row-detail">Walk 7,000+ steps. Sleep 7–8h. Eat your protein. This is when muscle is actually built.</div></div></div>
+    </div>
+
+    <div class="plan-block">
+      <div class="plan-block-title">🔼 PHASE PROGRESSION</div>
+      <div class="plan-row"><div class="plan-day-label">W1–3</div><div><div class="plan-row-title">Foundation Phase — Learn the movements</div><div class="plan-row-detail">3 sets × 8–10 reps. 90s rest. Knee push-ups totally fine. Focus on form. Build the habit.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">W4–7</div><div><div class="plan-row-title">Intensity Phase — Increase volume</div><div class="plan-row-detail">4 sets × 10–15 reps. Rest drops to 60s. Add harder variations: full push-ups, jump squats, archer push-ups.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">W8–10</div><div><div class="plan-row-title">Push Phase — Maximum effort</div><div class="plan-row-detail">4–5 sets. Slower tempo (3s down). Superset exercises. Add 5 extra cardio minutes per session.</div></div></div>
+    </div>
+
+    <div class="plan-block">
+      <div class="plan-block-title">🎯 MISSION MILESTONES</div>
+      <div class="plan-row"><div class="plan-day-label">Wk 1</div><div><div class="plan-row-title">Complete all 5 workout days → +500 Bonus XP</div><div class="plan-row-detail">First week is the hardest. Just show up. The habit starts here.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">Wk 2</div><div><div class="plan-row-title">First 1kg lost on the scale</div><div class="plan-row-detail">Mostly water weight initially — still proof the plan is working. A medal unlocks.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">Wk 4</div><div><div class="plan-row-title">3kg lost + aim for 10 full push-ups</div><div class="plan-row-detail">Body is adapting fast. Clothes feel looser. Energy improving. Don't slow down.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">Wk 7</div><div><div class="plan-row-title">Halfway — 5kg down</div><div class="plan-row-detail">Visibly leaner. Noticeably stronger. Sleep better. This is where most people quit — don't.</div></div></div>
+      <div class="plan-row"><div class="plan-day-label">Wk 10</div><div><div class="plan-row-title">MISSION COMPLETE — 72.9kg</div><div class="plan-row-detail">~19–20% BF. Measurably stronger. The foundation is set for the next chapter. All medals unlocked.</div></div></div>
+    </div>
+  </div>
+
+  <!-- ══════════ PROGRESS ══════════ -->
+  <div class="panel" id="panel-progress">
+    <div class="weight-tracker">
+      <div class="section-title" style="margin-bottom:14px"><span>⚖️ LOG YOUR WEIGHT</span></div>
+      <div class="weight-row">
+        <input type="number" class="weight-input" id="weight-input" placeholder="82.9" step="0.1" min="40" max="300">
+        <button class="log-btn" id="log-weight-btn">LOG IT</button>
+      </div>
+      <div id="weight-history"><div style="color:var(--muted);font-size:13px;text-align:center;padding:14px 0;">No entries yet. Log your first weight above!</div></div>
+    </div>
+
+    <div class="overall-progress">
+      <div class="section-title" style="margin-bottom:13px"><span>🎯 MISSION PROGRESS</span></div>
+      <div class="progress-bar-label">
+        <span>82.9kg <span style="color:var(--muted)">start</span></span>
+        <span id="progress-pct-label" style="color:var(--gold)">0% complete</span>
+        <span>72.9kg <span style="color:var(--accent)">goal</span></span>
+      </div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="goal-bar" style="width:0%"></div></div>
+      <div class="progress-note" id="progress-note" style="margin-bottom:18px">Log your weight daily to track fat loss progress.</div>
+
+      <div style="margin-top:4px">
+        <div class="progress-bar-label" style="margin-bottom:7px">
+          <span style="color:var(--muted);font-size:12px">WORKOUT DAYS COMPLETED</span>
+          <span id="days-pct-label" style="font-size:12px;color:var(--accent3)">0 / 70 days</span>
+        </div>
+        <div class="progress-bar-track" style="height:8px">
+          <div class="progress-bar-fill" id="days-bar" style="width:0%;background:linear-gradient(90deg,var(--accent3),var(--accent))"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ ACHIEVEMENTS ══════════ -->
+  <div class="panel" id="panel-achievements">
+    <div class="section-title" style="margin-bottom:14px"><span>🏅 MEDALS & ACHIEVEMENTS</span></div>
+    <div class="achievements-grid" id="achievements-grid"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="xp-popup" id="xp-popup"></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+// ── DATA ──────────────────────────────────────────────────
+const SCHEDULE = ['A','B','C','D','E','REST','REST'];
+
+const WORKOUTS = {
+  A: {
+    name: 'UPPER BODY PUSH + CORE', badge: '💪 PUSH', type: 'strength',
+    exercises: [
+      { name: 'Push-Ups', detail: '3 sets × 8–10 reps · 90s rest · Knee push-ups OK if needed', xp: 30 },
+      { name: 'Pike Push-Ups', detail: '3 sets × 8 reps · Hips high, head toward floor — trains shoulders', xp: 25 },
+      { name: 'Tricep Dips (on chair)', detail: '3 sets × 10 reps · Elbows pointing straight back', xp: 25 },
+      { name: 'Plank Hold', detail: '3 sets × 30–45 seconds · Squeeze glutes, neutral spine', xp: 20 },
+      { name: 'Dead Bug', detail: '3 sets × 8 reps each side · Lower back pressed to floor the whole time', xp: 20 },
+      { name: 'Diamond Push-Ups', detail: '2 sets × max reps · Hands form diamond shape, elbows flare back', xp: 30 },
+    ]
+  },
+  B: {
+    name: 'LOWER BODY STRENGTH', badge: '🦵 LEGS', type: 'strength',
+    exercises: [
+      { name: 'Bodyweight Squats', detail: '4 sets × 15 reps · Chest up, knees tracking over toes', xp: 30 },
+      { name: 'Reverse Lunges', detail: '3 sets × 10 reps each leg · Step backward, rear knee near floor', xp: 30 },
+      { name: 'Glute Bridges', detail: '4 sets × 15 reps · Squeeze at the top, hold 1 second', xp: 25 },
+      { name: 'Single-Leg Calf Raises', detail: '3 sets × 15 each side · Full range, slow on the way down', xp: 20 },
+      { name: 'Wall Sit', detail: '3 sets × 45 seconds · Thighs parallel, back flat on wall', xp: 25 },
+      { name: 'Jump Squats', detail: '3 sets × 10 reps · Explode up, land softly through knees', xp: 30 },
+    ]
+  },
+  C: {
+    name: 'CARDIO + ACTIVE RECOVERY', badge: '🏃 CARDIO', type: 'cardio',
+    exercises: [
+      { name: '35–45 Min Walk / Jog', detail: 'Brisk walk (6 km/h) or walk-jog intervals. Outside if possible.', xp: 60 },
+      { name: 'Hip Flexor Stretch', detail: '2 min each side · Kneeling lunge position, push hips forward', xp: 15 },
+      { name: 'Hamstring Stretch', detail: '2 min each side · Seated reach or standing toe touch', xp: 15 },
+      { name: 'Chest & Shoulder Opener', detail: '90 seconds · Clasp hands behind back, lift arms, open chest up', xp: 10 },
+      { name: 'Deep Breathing (5 min)', detail: 'Lie flat. In 4 counts, hold 4, out 6. Lowers cortisol = aids fat loss', xp: 10 },
+    ]
+  },
+  D: {
+    name: 'UPPER BODY PULL + CORE', badge: '🔙 PULL', type: 'strength',
+    exercises: [
+      { name: 'Table Inverted Rows', detail: '4 sets × 8–12 reps · Lie under sturdy table, pull chest to edge', xp: 35 },
+      { name: 'Superman Hold', detail: '3 sets × 10 reps · Face down, lift arms & legs simultaneously, hold 2s', xp: 25 },
+      { name: 'Reverse Snow Angels', detail: '3 sets × 12 reps · Face down, arms sweep from sides to overhead', xp: 25 },
+      { name: 'Bicycle Crunches', detail: '3 sets × 20 total reps · Slow and controlled, full rotation', xp: 25 },
+      { name: 'Lying Leg Raises', detail: '3 sets × 10 reps · Legs straight, lower to just above floor', xp: 30 },
+      { name: 'Scapular Push-Ups', detail: '3 sets × 15 reps · Arms straight, move only the shoulder blades', xp: 20 },
+    ]
+  },
+  E: {
+    name: 'FULL BODY HIIT CIRCUIT', badge: '⚡ HIIT', type: 'hiit',
+    exercises: [
+      { name: 'Burpees', detail: '40s on / 20s off × 4 rounds · Full chest to floor, jump at top', xp: 40 },
+      { name: 'Jump Squats', detail: '40s on / 20s off × 4 rounds · Maximum height each rep', xp: 35 },
+      { name: 'Mountain Climbers', detail: '40s on / 20s off × 4 rounds · Keep hips level, fast pace', xp: 35 },
+      { name: 'Push-Up to Downward Dog', detail: '40s on / 20s off × 4 rounds · Flow between positions smoothly', xp: 35 },
+      { name: 'High Knees', detail: '40s on / 20s off × 4 rounds · Drive knees above hip height', xp: 30 },
+    ]
+  },
+  REST: {
+    name: 'REST & RECOVERY', badge: '😴 REST', type: 'rest',
+    exercises: [
+      { name: 'Walk 7,000+ Steps', detail: 'Light activity keeps metabolism up without straining recovering muscles', xp: 25 },
+      { name: 'Sleep 7–8 Hours', detail: 'Growth hormone peaks in deep sleep. Muscle is literally built here.', xp: 25 },
+      { name: 'Hit Your Protein Target', detail: 'Muscle repair requires protein even on rest days — no skip', xp: 20 },
+      { name: 'Stretch / Foam Roll (optional)', detail: '10 min of mobility work speeds up performance in next session', xp: 10 },
+    ]
+  }
+};
+
+const LEVELS = [
+  { l:1, name:'ROOKIE',    min:0,     max:500   },
+  { l:2, name:'CONTENDER', min:500,   max:1200  },
+  { l:3, name:'GRINDER',   min:1200,  max:2500  },
+  { l:4, name:'WARRIOR',   min:2500,  max:4500  },
+  { l:5, name:'MACHINE',   min:4500,  max:7000  },
+  { l:6, name:'TITAN',     min:7000,  max:10000 },
+  { l:7, name:'LEGEND',    min:10000, max:Infinity },
+];
+
+const ACHIEVEMENTS = [
+  { id:'first',  icon:'🏁', name:'First Blood',     desc:'Complete your first workout',  check:s=>s.daysDone>=1 },
+  { id:'wk1',    icon:'7️⃣', name:'Week Warrior',    desc:'Complete 5 workout days',      check:s=>s.daysDone>=5 },
+  { id:'str3',   icon:'🔥', name:'On Fire',          desc:'3-day streak',                 check:s=>s.streak>=3 },
+  { id:'str7',   icon:'⚡', name:'Electric',         desc:'7-day streak',                 check:s=>s.streak>=7 },
+  { id:'str14',  icon:'🌩️', name:'Unstoppable',      desc:'14-day streak',                check:s=>s.streak>=14 },
+  { id:'kg1',    icon:'📉', name:'First Drop',       desc:'Lose your first 1kg',          check:s=>s.kgLost>=1 },
+  { id:'kg3',    icon:'💧', name:'Getting Lean',     desc:'Lose 3kg total',               check:s=>s.kgLost>=3 },
+  { id:'kg5',    icon:'🌗', name:'Halfway Hero',     desc:'Lose 5kg — halfway!',          check:s=>s.kgLost>=5 },
+  { id:'kg10',   icon:'🏆', name:'MISSION COMPLETE', desc:'Lost your goal weight.',       check:s=>s.kgLost>=10 },
+  { id:'xp1k',   icon:'💎', name:'XP Hunter',        desc:'Earn 1,000 XP',               check:s=>s.totalXp>=1000 },
+  { id:'xp5k',   icon:'👑', name:'XP King',          desc:'Earn 5,000 XP',               check:s=>s.totalXp>=5000 },
+  { id:'d20',    icon:'📅', name:'Consistent',       desc:'20 workout days done',         check:s=>s.daysDone>=20 },
+  { id:'d50',    icon:'🎯', name:'Iron Will',        desc:'50 workout days done',         check:s=>s.daysDone>=50 },
+  { id:'d70',    icon:'💯', name:'FULL CAMPAIGN',    desc:'All 70 days completed',        check:s=>s.daysDone>=70 },
+];
+
+// ── STATE ─────────────────────────────────────────────────
+function loadState() {
+  try { const r = localStorage.getItem('op10kg_v2'); if(r) return JSON.parse(r); } catch(e){}
+  return { totalXp:0, daysDone:0, streak:0, lastDate:null, completed:{}, weightLog:[], achievements:[], activeDayIndex:0 };
+}
+function saveState() { try { localStorage.setItem('op10kg_v2', JSON.stringify(state)); } catch(e){} }
+let state = loadState();
+let currentWeek = Math.floor((state.activeDayIndex||0) / 7);
+
+// ── ONBOARDING ────────────────────────────────────────────
+let obStep = 0;
+const OB_TOTAL = 6;
+const obSelections = { goal: null, activity: null };
+const OB_BTN_LABELS = ["LET'S GO", 'NEXT →', 'NEXT →', 'NEXT →', 'NEXT →', 'START MISSION 🚀'];
+
+function obUpdateDots() {
+  document.querySelectorAll('.ob-dot').forEach((d,i) => d.classList.toggle('active', i === obStep));
+}
+function obUpdateBtn() {
+  const btn = document.getElementById('ob-next-btn');
+  if (btn) btn.textContent = OB_BTN_LABELS[obStep];
+  const skip = document.getElementById('ob-skip-btn');
+  if (skip) skip.style.display = obStep === 0 ? 'block' : 'none';
+}
+function obValidate() {
+  if (obStep === 1) {
+    const n = document.getElementById('ob-name').value.trim();
+    if (!n) { document.getElementById('ob-err-1').textContent = 'Please enter your name'; return false; }
+    document.getElementById('ob-err-1').textContent = '';
+  }
+  if (obStep === 2) {
+    const age = parseInt(document.getElementById('ob-age').value);
+    const w   = parseFloat(document.getElementById('ob-weight').value);
+    const h   = parseFloat(document.getElementById('ob-height').value);
+    if (!age||age<16||age>80) { document.getElementById('ob-err-2').textContent='Enter a valid age (16–80)'; return false; }
+    if (!w||w<40||w>300)      { document.getElementById('ob-err-2').textContent='Enter a valid weight (40–300kg)'; return false; }
+    if (!h||h<100||h>250)     { document.getElementById('ob-err-2').textContent='Enter a valid height (100–250cm)'; return false; }
+    document.getElementById('ob-err-2').textContent = '';
+  }
+  if (obStep === 3 && !obSelections.goal)     { document.getElementById('ob-err-3').textContent='Please pick a goal'; return false; }
+  if (obStep === 4 && !obSelections.activity) { document.getElementById('ob-err-4').textContent='Please pick your activity level'; return false; }
+  return true;
+}
+function obBuildSummary() {
+  const age     = parseInt(document.getElementById('ob-age').value);
+  const w       = parseFloat(document.getElementById('ob-weight').value);
+  const h       = parseFloat(document.getElementById('ob-height').value);
+  const goalKg  = parseFloat(obSelections.goal);
+  const actMult = parseFloat(obSelections.activity);
+  const bmr     = 10*w + 6.25*h - 5*age + 5;
+  const tdee    = Math.round(bmr * actMult) + Math.round(5*250/7);
+  const calories = Math.max(1200, tdee - 700);
+  const leanMass = w * 0.733;
+  const protein  = Math.round(leanMass * 2.5);
+  const goalWeight = +(w - goalKg).toFixed(1);
+  const weeks = Math.round(goalKg / (700*7/7700));
+  const name = document.getElementById('ob-name').value.trim();
+
+  document.getElementById('os-cal').textContent    = calories.toLocaleString() + ' kcal';
+  document.getElementById('os-prot').textContent   = protein + 'g / day';
+  document.getElementById('os-deficit').textContent= '~' + (+(700*7/7700).toFixed(1)) + 'kg / week';
+  document.getElementById('os-goal').textContent   = goalWeight + 'kg';
+  document.getElementById('os-weeks').textContent  = '~' + weeks + ' weeks';
+  document.getElementById('ob-summary-sub').textContent = `You got this, ${name}. Here is your custom plan.`;
+
+  state.profile = { name, age, startWeight: w, height: h, goalKg, actMult, calories, protein, goalWeight, weeks };
+  saveState();
+}
+function selectOpt(type, val, el) {
+  obSelections[type] = val;
+  el.closest('.ob-options').querySelectorAll('.ob-opt').forEach(b => b.classList.remove('selected','selected-green'));
+  el.classList.add('selected');
+}
+function obNext() {
+  if (!obValidate()) return;
+  if (obStep === 4) obBuildSummary();
+  if (obStep === OB_TOTAL - 1) { obFinish(); return; }
+  const cur = document.getElementById('ob-slide-' + obStep);
+  cur.classList.add('exit');
+  setTimeout(() => cur.classList.remove('active','exit'), 400);
+  obStep++;
+  const next = document.getElementById('ob-slide-' + obStep);
+  next.style.transform = 'translateX(60px)';
+  next.classList.add('active');
+  requestAnimationFrame(() => { requestAnimationFrame(() => { next.style.transform = ''; }); });
+  obUpdateDots(); obUpdateBtn();
+  setTimeout(() => { const inp = next.querySelector('.ob-input'); if(inp) inp.focus(); }, 450);
+}
+function obSkip() {
+  state.profile = { name:'Athlete', age:28, startWeight:82.9, height:170, goalKg:10, actMult:1.25, calories:1750, protein:150, goalWeight:72.9, weeks:10 };
+  saveState();
+  obFinish();
+}
+function obFinish() {
+  applyProfile();
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('main-app').style.display = '';
+  state.onboarded = true;
+  saveState();
+  init();
+}
+
+// ── UI HELPERS ────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i)=>{ t.classList.toggle('active',['today','nutrition','plan','progress','achievements'][i]===name); });
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='achievements') renderAchievements();
+}
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+function showXpPopup(amount, el) {
+  const p=document.getElementById('xp-popup');
+  const rect=el?el.getBoundingClientRect():{left:window.innerWidth/2-40,top:window.innerHeight/2};
+  p.textContent='+'+amount+' XP';
+  p.style.left=(rect.left+rect.width/2-40)+'px';
+  p.style.top=(rect.top+window.scrollY-10)+'px';
+  p.classList.remove('animate'); void p.offsetWidth; p.classList.add('animate');
+}
+
+// ── XP & LEVELS ──────────────────────────────────────────
+function getLvl(xp) { for(let i=LEVELS.length-1;i>=0;i--){ if(xp>=LEVELS[i].min) return LEVELS[i]; } return LEVELS[0]; }
+function updateXpBar() {
+  const lvl=getLvl(state.totalXp);
+  const next=LEVELS.find(l=>l.l===lvl.l+1);
+  const pct=next?((state.totalXp-lvl.min)/(next.min-lvl.min))*100:100;
+  document.getElementById('xp-bar').style.width=Math.min(pct,100)+'%';
+  document.getElementById('xp-level-label').textContent=`LVL ${lvl.l} — ${lvl.name}`;
+  document.getElementById('xp-count-label').textContent=`${state.totalXp.toLocaleString()} XP`;
+  document.getElementById('xp-next-label').textContent=next?`${(next.min-state.totalXp).toLocaleString()} XP to reach LVL ${next.l} — ${next.name}`:'🏆 MAX LEVEL — LEGEND STATUS';
+}
+
+// ── DAYS GRID ─────────────────────────────────────────────
+const DAY_NAMES=['MON','TUE','WED','THU','FRI','SAT','SUN'];
+function renderDaysGrid() {
+  const grid=document.getElementById('days-grid');
+  grid.innerHTML='';
+  document.getElementById('week-label').textContent=`WEEK ${currentWeek+1}`;
+  for(let d=0;d<7;d++){
+    const gi=currentWeek*7+d;
+    const wt=SCHEDULE[d%SCHEDULE.length];
+    const key='d'+gi;
+    const done=state.completed[key]?.done;
+    const active=gi===state.activeDayIndex;
+    const rest=wt==='REST';
+    const c=document.createElement('div');
+    c.className='day-card'+(done?' completed':'')+(rest?' rest-day':'')+(active?' active-day':'');
+    c.innerHTML=`<div class="day-name">${DAY_NAMES[d]}</div><div class="day-num">${gi+1}</div><div class="day-type">${rest?'REST':wt}</div><div class="day-check">${done?'✅':(rest?'😴':'○')}</div>`;
+    c.addEventListener('click', () => { state.activeDayIndex=gi; saveState(); currentWeek=Math.floor(gi/7); renderDaysGrid(); renderTodayCard(); });
+    grid.appendChild(c);
+  }
+}
+
+// ── TODAY CARD ────────────────────────────────────────────
+function renderTodayCard() {
+  const gi=state.activeDayIndex;
+  const key='d'+gi;
+  const wk=SCHEDULE[gi%SCHEDULE.length];
+  const workout=WORKOUTS[wk];
+  const ds=state.completed[key]||{exs:{},done:false};
+  const badgeClass=workout.type==='cardio'||workout.type==='hiit'?'cardio':workout.type==='rest'?'rest':'';
+  const exHtml=workout.exercises.map((ex,i)=>{
+    const chk=ds.exs[i];
+    return `<div class="exercise-item"><div class="ex-check${chk?' done':''}" data-exidx="${i}" id="ec${i}">${chk?'✓':''}</div><div class="ex-info"><div class="ex-name">${ex.name}</div><div class="ex-detail">${ex.detail}</div></div><div class="ex-xp">+${ex.xp} XP</div></div>`;
+  }).join('');
+  document.getElementById('today-card').innerHTML=`
+    <div class="today-card">
+      <div class="today-header">
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">DAY ${gi+1} OF 70</div><div class="today-title">${workout.name}</div></div>
+        <div class="today-badge ${badgeClass}">${workout.badge}</div>
+      </div>
+      <div class="exercise-list">${exHtml}</div>
+      <button class="complete-btn" id="complete-day-btn" ${ds.done?'disabled':''}>${ds.done?'✅ DAY COMPLETED':'COMPLETE DAY'}</button>
+    </div>`;
+
+  // Attach exercise toggle listeners
+  document.querySelectorAll('.ex-check').forEach(el => {
+    el.addEventListener('click', () => toggleEx(parseInt(el.dataset.exidx)));
+  });
+  const completeBtn = document.getElementById('complete-day-btn');
+  if (completeBtn && !ds.done) completeBtn.addEventListener('click', completeDay);
+}
+
+function toggleEx(i) {
+  const gi=state.activeDayIndex;
+  const key='d'+gi;
+  if(!state.completed[key]) state.completed[key]={exs:{},done:false};
+  if(state.completed[key].done) return;
+  const wk=SCHEDULE[gi%SCHEDULE.length];
+  const ex=WORKOUTS[wk].exercises[i];
+  const was=state.completed[key].exs[i];
+  const el=document.getElementById('ec'+i);
+  if(!was){
+    state.completed[key].exs[i]=true;
+    state.totalXp+=ex.xp;
+    el.classList.add('done'); el.textContent='✓';
+    showXpPopup(ex.xp,el); updateXpBar();
+  } else {
+    state.completed[key].exs[i]=false;
+    state.totalXp=Math.max(0,state.totalXp-ex.xp);
+    el.classList.remove('done'); el.textContent='';
+    updateXpBar();
+  }
+  saveState();
+}
+
+function completeDay() {
+  const gi=state.activeDayIndex;
+  const key='d'+gi;
+  if(!state.completed[key]) state.completed[key]={exs:{},done:false};
+  if(state.completed[key].done) return;
+  state.completed[key].done=true;
+  state.daysDone++;
+  if(state.lastDate){
+    const diff=(new Date()-new Date(state.lastDate))/(1000*60*60*24);
+    state.streak=diff<2?state.streak+1:1;
+  } else { state.streak=1; }
+  state.lastDate=new Date().toISOString();
+  const wk=SCHEDULE[gi%SCHEDULE.length];
+  const allDone=WORKOUTS[wk].exercises.every((_,i)=>state.completed[key].exs[i]);
+  const bonus=allDone?120:60;
+  state.totalXp+=bonus;
+  saveState(); updateXpBar(); updateHeaderStats(); checkAchievements();
+  renderDaysGrid(); renderTodayCard();
+  showToast(`🔥 Day ${gi+1} done! +${bonus} bonus XP`);
+}
+
+function changeWeek(delta) {
+  currentWeek=Math.max(0,Math.min(9,currentWeek+delta));
+  renderDaysGrid();
+}
+
+// ── WEIGHT ────────────────────────────────────────────────
+function logWeight() {
+  const v=parseFloat(document.getElementById('weight-input').value);
+  if(isNaN(v)||v<30||v>300){ showToast('⚠️ Enter a valid weight'); return; }
+  state.weightLog.unshift({date:new Date().toISOString(),w:v});
+  if(state.weightLog.length>60) state.weightLog.pop();
+  saveState(); renderWeightHistory(); updateProgressBar(); updateHeaderStats(); checkAchievements();
+  showToast(`⚖️ ${v}kg logged!`);
+  document.getElementById('weight-input').value='';
+}
+
+function renderWeightHistory() {
+  const el=document.getElementById('weight-history');
+  if(!state.weightLog.length){ el.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:14px 0">No entries yet.</div>'; return; }
+  el.innerHTML=state.weightLog.slice(0,12).map((e,i)=>{
+    const prev=state.weightLog[i+1];
+    const delta=prev?(e.w-prev.w):null;
+    const dh=delta!==null?`<span class="we-delta ${delta<0?'down':'up'}">${delta<0?'▼':'▲'} ${Math.abs(delta).toFixed(1)}kg</span>`:'';
+    const d=new Date(e.date);
+    return `<div class="weight-entry"><span class="we-date">${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}</span><span class="we-val">${e.w}kg</span>${dh}</div>`;
+  }).join('');
+}
+
+function updateProgressBar() {
+  if(!state.weightLog.length) return;
+  const p=state.profile||{};
+  const startW=p.startWeight||82.9;
+  const goalW=p.goalWeight||72.9;
+  const goalKg=p.goalKg||10;
+  const cur=state.weightLog[0].w;
+  const lost=Math.max(0,startW-cur);
+  const pct=Math.min(100,(lost/goalKg)*100);
+  document.getElementById('goal-bar').style.width=pct+'%';
+  document.getElementById('progress-pct-label').textContent=Math.round(pct)+'% complete';
+  document.getElementById('progress-note').textContent=lost>0?`You have lost ${lost.toFixed(1)}kg — ${(goalKg-lost).toFixed(1)}kg to go. Keep it up!`:`At starting weight. Every day in deficit counts.`;
+}
+
+function updateHeaderStats() {
+  document.getElementById('stat-days-done').textContent=state.daysDone;
+  document.getElementById('stat-streak').textContent=state.streak+'🔥';
+  document.getElementById('stat-xp-total').textContent=state.totalXp.toLocaleString();
+  const sw=state.profile?.startWeight||82.9;
+  const lost=state.weightLog.length?Math.max(0,sw-state.weightLog[0].w):0;
+  document.getElementById('stat-lost').textContent=lost.toFixed(1)+'kg';
+  const dp=Math.min(100,(state.daysDone/70)*100);
+  const db=document.getElementById('days-bar'); if(db) db.style.width=dp+'%';
+  const dl=document.getElementById('days-pct-label'); if(dl) dl.textContent=`${state.daysDone} / 70 days`;
+}
+
+// ── ACHIEVEMENTS ──────────────────────────────────────────
+function checkAchievements() {
+  const sw=state.profile?.startWeight||82.9;
+  const lost=state.weightLog.length?Math.max(0,sw-state.weightLog[0].w):0;
+  const s={daysDone:state.daysDone,streak:state.streak,kgLost:lost,totalXp:state.totalXp};
+  let n=0;
+  ACHIEVEMENTS.forEach(a=>{
+    if(!state.achievements.includes(a.id)&&a.check(s)){
+      state.achievements.push(a.id); n++;
+      setTimeout(()=>showToast(`🏅 MEDAL UNLOCKED: ${a.name}!`),n*600);
+    }
+  });
+  if(n){ saveState(); renderAchievements(); }
+}
+function renderAchievements() {
+  const g=document.getElementById('achievements-grid');
+  if(!g) return;
+  g.innerHTML=ACHIEVEMENTS.map(a=>{
+    const u=state.achievements.includes(a.id);
+    return `<div class="achievement${u?' unlocked':''}"><div class="achievement-icon">${a.icon}</div><div class="achievement-name">${a.name}</div><div class="achievement-desc">${a.desc}</div></div>`;
+  }).join('');
+}
+
+// ── APPLY PROFILE ─────────────────────────────────────────
+function applyProfile() {
+  const p=state.profile; if(!p) return;
+  const ey=document.querySelector('.header-eyebrow');
+  if(ey) ey.textContent=`▸ MISSION ACTIVE · ${p.weeks} WEEKS · START: ${p.startWeight}KG`;
+  const su=document.querySelector('.header-sub');
+  if(su) su.textContent=`${p.name} · ${p.age}yo · ${p.height}cm · ${p.startWeight}kg → ${p.goalWeight}kg`;
+  const mv=document.querySelectorAll('.macro-val');
+  if(mv[0]) mv[0].textContent=p.calories.toLocaleString();
+  if(mv[1]) mv[1].textContent=p.protein+'g';
+  const labels=document.querySelectorAll('.progress-bar-label span');
+  if(labels[0]) labels[0].innerHTML=`${p.startWeight}kg <span style="color:var(--muted)">start</span>`;
+  if(labels[2]) labels[2].innerHTML=`${p.goalWeight}kg <span style="color:var(--accent)">goal</span>`;
+}
+
+// ── INIT ──────────────────────────────────────────────────
+function init() {
+  if(state.profile) applyProfile();
+  renderDaysGrid(); renderTodayCard(); renderWeightHistory();
+  renderAchievements(); updateXpBar(); updateHeaderStats(); updateProgressBar();
+}
+
+// ── EVENT LISTENERS ───────────────────────────────────────
+// Onboarding buttons
+document.getElementById('ob-next-btn').addEventListener('click', obNext);
+document.getElementById('ob-skip-btn').addEventListener('click', obSkip);
+
+// Option buttons (goal & activity)
+document.querySelectorAll('.ob-opt').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const type = this.dataset.action;
+    const val  = this.dataset.val;
+    if (!type || !val) return;
+    selectOpt(type, val, this);
+  });
+});
+
+// Tab buttons
+document.querySelectorAll('[data-tab]').forEach(btn => {
+  btn.addEventListener('click', function() { switchTab(this.dataset.tab); });
+});
+
+// Week nav
+document.querySelectorAll('[data-week]').forEach(btn => {
+  btn.addEventListener('click', function() { changeWeek(parseInt(this.dataset.week)); });
+});
+
+// Weight log button
+const logBtn = document.getElementById('log-weight-btn');
+if(logBtn) logBtn.addEventListener('click', logWeight);
+
+// Weight input enter key
+const weightInput = document.getElementById('weight-input');
+if(weightInput) weightInput.addEventListener('keydown', e => { if(e.key==='Enter') logWeight(); });
+
+// ── STARTUP ───────────────────────────────────────────────
+if (state.onboarded) {
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('main-app').style.display = '';
+  init();
+} else {
+  obUpdateBtn();
+}
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
