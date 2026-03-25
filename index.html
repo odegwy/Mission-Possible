@@ -357,18 +357,31 @@ body {
       <div class="ob-error" id="ob-err-2"></div>
     </div>
 
-    <!-- SLIDE 3: Goal -->
+    <!-- SLIDE 3: Goal TYPE -->
     <div class="ob-slide" id="ob-slide-3">
       <div class="ob-icon">🎯</div>
-      <div class="ob-title">HOW MUCH<br>TO LOSE?</div>
-      <div class="ob-sub">Pick your target. We'll set the deficit and timeline.</div>
-      <div class="ob-options" id="ob-goal-opts">
-        <button class="ob-opt" data-val="5" data-action="goal" data-val="5">−5kg<br><span style="font-size:10px;color:var(--muted)">~6 weeks</span></button>
-        <button class="ob-opt" data-val="8" data-action="goal" data-val="8">−8kg<br><span style="font-size:10px;color:var(--muted)">~9 weeks</span></button>
-        <button class="ob-opt" data-val="10" data-action="goal" data-val="10">−10kg<br><span style="font-size:10px;color:var(--muted)">~10 weeks</span></button>
-        <button class="ob-opt" data-val="15" data-action="goal" data-val="15">−15kg<br><span style="font-size:10px;color:var(--muted)">~15 weeks</span></button>
+      <div class="ob-title">WHAT'S YOUR<br>GOAL?</div>
+      <div class="ob-sub">This shapes your entire plan — calories, workouts, meals.</div>
+      <div class="ob-options" id="ob-mode-opts" style="flex-direction:column;gap:14px">
+        <button class="ob-opt" style="min-width:100%;padding:18px 20px;text-align:left;display:flex;align-items:center;gap:14px" data-action="mode" data-val="lose">
+          <span style="font-size:30px">🔥</span>
+          <span><strong style="font-size:15px;color:var(--text);display:block;margin-bottom:3px">Lose Fat</strong><span style="font-size:12px;color:var(--muted)">Calorie deficit · lean out · preserve muscle</span></span>
+        </button>
+        <button class="ob-opt" style="min-width:100%;padding:18px 20px;text-align:left;display:flex;align-items:center;gap:14px" data-action="mode" data-val="gain">
+          <span style="font-size:30px">💪</span>
+          <span><strong style="font-size:15px;color:var(--text);display:block;margin-bottom:3px">Gain Muscle</strong><span style="font-size:12px;color:var(--muted)">Calorie surplus · build size · clean bulk</span></span>
+        </button>
       </div>
       <div class="ob-error" id="ob-err-3"></div>
+    </div>
+
+    <!-- SLIDE 3b: Goal AMOUNT (inserted dynamically) -->
+    <div class="ob-slide" id="ob-slide-3b">
+      <div class="ob-icon" id="ob-3b-icon">🎯</div>
+      <div class="ob-title" id="ob-3b-title">HOW MUCH?</div>
+      <div class="ob-sub" id="ob-3b-sub">Pick your target amount.</div>
+      <div class="ob-options" id="ob-amount-opts"></div>
+      <div class="ob-error" id="ob-err-3b"></div>
     </div>
 
     <!-- SLIDE 4: Activity -->
@@ -393,7 +406,7 @@ body {
       <div class="ob-summary" id="ob-summary-card">
         <div class="ob-summary-row"><span class="ob-summary-key">Daily calories</span><span class="ob-summary-val" id="os-cal">—</span></div>
         <div class="ob-summary-row"><span class="ob-summary-key">Protein target</span><span class="ob-summary-val" id="os-prot">—</span></div>
-        <div class="ob-summary-row"><span class="ob-summary-key">Weekly deficit</span><span class="ob-summary-val" id="os-deficit">—</span></div>
+        <div class="ob-summary-row"><span class="ob-summary-key" id="os-change-label">Weekly change</span><span class="ob-summary-val" id="os-deficit">—</span></div>
         <div class="ob-summary-row"><span class="ob-summary-key">Goal weight</span><span class="ob-summary-val" id="os-goal">—</span></div>
         <div class="ob-summary-row"><span class="ob-summary-key">Timeline</span><span class="ob-summary-val" id="os-weeks">—</span></div>
         <div class="ob-summary-row"><span class="ob-summary-key">Workout days</span><span class="ob-summary-val">5 / week</span></div>
@@ -405,6 +418,7 @@ body {
   <!-- Dots -->
   <div class="ob-dots" id="ob-dots">
     <div class="ob-dot active"></div>
+    <div class="ob-dot"></div>
     <div class="ob-dot"></div>
     <div class="ob-dot"></div>
     <div class="ob-dot"></div>
@@ -472,13 +486,14 @@ body {
 
   <!-- ══════════ NUTRITION ══════════ -->
   <div class="panel" id="panel-nutrition">
-    <div class="nutrition-grid">
-      <div class="macro-card"><div class="macro-label">Daily Calories</div><div class="macro-val cal">1,750</div><div class="macro-sub">kcal target (−700 deficit)</div></div>
-      <div class="macro-card"><div class="macro-label">Protein</div><div class="macro-val prot">150g</div><div class="macro-sub">~2.5g per kg lean mass</div></div>
-      <div class="macro-card"><div class="macro-label">Carbs</div><div class="macro-val carb">140g</div><div class="macro-sub">fuel for workouts</div></div>
-      <div class="macro-card"><div class="macro-label">Fat</div><div class="macro-val fat">60g</div><div class="macro-sub">hormones & satiety</div></div>
+    <div class="nutrition-grid" id="macro-grid">
+      <div class="macro-card"><div class="macro-label">Daily Calories</div><div class="macro-val cal" id="dyn-cal">1,750</div><div class="macro-sub" id="dyn-cal-sub">kcal target</div></div>
+      <div class="macro-card"><div class="macro-label">Protein</div><div class="macro-val prot" id="dyn-prot">150g</div><div class="macro-sub">~2.5g per kg lean mass</div></div>
+      <div class="macro-card"><div class="macro-label">Carbs</div><div class="macro-val carb" id="dyn-carb">140g</div><div class="macro-sub" id="dyn-carb-sub">fuel for workouts</div></div>
+      <div class="macro-card"><div class="macro-label">Fat</div><div class="macro-val fat" id="dyn-fat">60g</div><div class="macro-sub">hormones & satiety</div></div>
     </div>
 
+    <div id="meals-section-wrapper">
     <div class="meal-section">
       <div class="section-title">🌅 <span>BREAKFAST</span> — pick one</div>
       <div class="meal-card">
@@ -543,8 +558,10 @@ body {
       </div>
     </div>
 
-    <div class="plan-block" style="margin-bottom:22px">
-      <div class="plan-block-title" style="color:var(--accent2)">⚠️ KEY NUTRITION RULES</div>
+    </div><!-- /meals-section-wrapper -->
+    <div id="gain-meals-section" style="display:none"></div>
+    <div class="plan-block" style="margin-bottom:22px" id="nutrition-rules-block">
+      <div class="plan-block-title" style="color:var(--accent2)" id="nutrition-rules-title">⚠️ KEY NUTRITION RULES</div>
       <div class="plan-row"><div class="plan-day-label">01</div><div><div class="plan-row-title">Hit 150g protein every single day</div><div class="plan-row-detail">Non-negotiable. Protein protects muscle during fat loss. If you miss calories, miss carbs — never protein.</div></div></div>
       <div class="plan-row"><div class="plan-day-label">02</div><div><div class="plan-row-title">Drink 3L+ water daily</div><div class="plan-row-detail">Kills fake hunger, improves performance, aids fat loss. Add electrolytes if feeling flat or getting headaches.</div></div></div>
       <div class="plan-row"><div class="plan-day-label">03</div><div><div class="plan-row-title">Eating out: protein-first strategy</div><div class="plan-row-detail">Order highest-protein option. Avoid liquid calories — alcohol pauses fat loss completely. Sushi, grilled meats, sashimi are your best friends.</div></div></div>
@@ -557,10 +574,7 @@ body {
   <div class="panel" id="panel-plan">
     <div class="plan-block">
       <div class="plan-block-title">📊 YOUR NUMBERS</div>
-      <div class="plan-row"><div class="plan-day-label" style="color:var(--gold)">BMR</div><div><div class="plan-row-title">~1,780 kcal/day</div><div class="plan-row-detail">Calories your body burns at complete rest (Mifflin-St Jeor formula)</div></div></div>
-      <div class="plan-row"><div class="plan-day-label" style="color:var(--gold)">TDEE</div><div><div class="plan-row-title">~2,450 kcal/day</div><div class="plan-row-detail">Total burn including sedentary desk job + 5x weekly workouts</div></div></div>
-      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent2)">EAT</div><div><div class="plan-row-title">1,750 kcal/day target</div><div class="plan-row-detail">~700 kcal daily deficit = ~0.9–1kg lost per week if consistent</div></div></div>
-      <div class="plan-row"><div class="plan-day-label" style="color:var(--accent)">BF%</div><div><div class="plan-row-title">26.7% → ~19–20% in 10 weeks</div><div class="plan-row-detail">Lean mass ~60.7kg. Protecting this is the entire game — hence 150g protein daily.</div></div></div>
+      <div id="plan-numbers-rows"><!-- filled by JS --></div>
     </div>
 
     <div class="plan-block">
@@ -581,12 +595,8 @@ body {
     </div>
 
     <div class="plan-block">
-      <div class="plan-block-title">🎯 MISSION MILESTONES</div>
-      <div class="plan-row"><div class="plan-day-label">Wk 1</div><div><div class="plan-row-title">Complete all 5 workout days → +500 Bonus XP</div><div class="plan-row-detail">First week is the hardest. Just show up. The habit starts here.</div></div></div>
-      <div class="plan-row"><div class="plan-day-label">Wk 2</div><div><div class="plan-row-title">First 1kg lost on the scale</div><div class="plan-row-detail">Mostly water weight initially — still proof the plan is working. A medal unlocks.</div></div></div>
-      <div class="plan-row"><div class="plan-day-label">Wk 4</div><div><div class="plan-row-title">3kg lost + aim for 10 full push-ups</div><div class="plan-row-detail">Body is adapting fast. Clothes feel looser. Energy improving. Don't slow down.</div></div></div>
-      <div class="plan-row"><div class="plan-day-label">Wk 7</div><div><div class="plan-row-title">Halfway — 5kg down</div><div class="plan-row-detail">Visibly leaner. Noticeably stronger. Sleep better. This is where most people quit — don't.</div></div></div>
-      <div class="plan-row"><div class="plan-day-label">Wk 10</div><div><div class="plan-row-title">MISSION COMPLETE — 72.9kg</div><div class="plan-row-detail">~19–20% BF. Measurably stronger. The foundation is set for the next chapter. All medals unlocked.</div></div></div>
+      <div class="plan-block-title" id="milestones-title">🎯 MISSION MILESTONES</div>
+      <div id="milestones-rows"><!-- filled by JS --></div>
     </div>
   </div>
 
@@ -670,7 +680,7 @@ const WORKOUTS = {
       { name: 'Hip Flexor Stretch', detail: '2 min each side · Kneeling lunge position, push hips forward', xp: 15 },
       { name: 'Hamstring Stretch', detail: '2 min each side · Seated reach or standing toe touch', xp: 15 },
       { name: 'Chest & Shoulder Opener', detail: '90 seconds · Clasp hands behind back, lift arms, open chest up', xp: 10 },
-      { name: 'Deep Breathing (5 min)', detail: 'Lie flat. In 4 counts, hold 4, out 6. Lowers cortisol = aids fat loss', xp: 10 },
+      { name: 'Deep Breathing (5 min)', detail: 'Lie flat. In 4 counts, hold 4, out 6. Lowers cortisol = aids recovery', xp: 10 },
     ]
   },
   D: {
@@ -705,6 +715,72 @@ const WORKOUTS = {
   }
 };
 
+// GAIN MODE — heavier compound focus, more volume, less HIIT
+const WORKOUTS_GAIN = {
+  A: {
+    name: 'CHEST, SHOULDERS + TRICEPS', badge: '💪 PUSH', type: 'strength',
+    exercises: [
+      { name: 'Push-Ups — Max Volume', detail: '5 sets × max reps · 75s rest · Goal: 50+ total reps across sets', xp: 35 },
+      { name: 'Pike Push-Ups', detail: '4 sets × 12 reps · Slow 3s descent — focus on shoulder load', xp: 30 },
+      { name: 'Diamond Push-Ups', detail: '4 sets × 10–12 reps · Pause 1s at bottom for time under tension', xp: 30 },
+      { name: 'Tricep Dips (chair)', detail: '4 sets × 12–15 reps · Full range, no half reps', xp: 25 },
+      { name: 'Archer Push-Ups', detail: '3 sets × 6 each side · Shift weight to one arm — builds unilateral strength', xp: 35 },
+      { name: 'Plank to Downward Dog', detail: '3 sets × 12 reps · Smooth transition, keep core tight', xp: 20 },
+    ]
+  },
+  B: {
+    name: 'LEGS + GLUTES HYPERTROPHY', badge: '🦵 LEGS', type: 'strength',
+    exercises: [
+      { name: 'Slow Squats (3-1-3 tempo)', detail: '5 sets × 12 reps · 3s down, 1s hold, 3s up — maximises muscle damage', xp: 35 },
+      { name: 'Bulgarian Split Squats', detail: '4 sets × 10 each leg · Rear foot elevated on chair, deep range', xp: 40 },
+      { name: 'Romanian Deadlift (single leg)', detail: '3 sets × 10 each side · Hinge at hip, feel hamstring stretch', xp: 35 },
+      { name: 'Glute Bridges with pause', detail: '4 sets × 15 reps · 2s squeeze at top every rep', xp: 25 },
+      { name: 'Lateral Lunges', detail: '3 sets × 10 each side · Wide step, sit into the hip', xp: 30 },
+      { name: 'Calf Raises — slow', detail: '4 sets × 20 reps · 3s up, 3s down, full range', xp: 20 },
+    ]
+  },
+  C: {
+    name: 'ACTIVE RECOVERY + MOBILITY', badge: '🧘 RECOVERY', type: 'cardio',
+    exercises: [
+      { name: '20–30 Min Easy Walk', detail: 'Low intensity only — this is recovery, not cardio. Heart rate stays low.', xp: 40 },
+      { name: 'Hip Flexor Stretch', detail: '2 min each side · Essential for squat depth and leg recovery', xp: 15 },
+      { name: 'Thoracic Spine Rotation', detail: '2 min each side · Sit on floor, rotate upper back — improves push mechanics', xp: 15 },
+      { name: 'Hamstring & Glute Stretch', detail: '90s each side · Pigeon pose or seated figure-4', xp: 15 },
+      { name: 'Child\'s Pose + Deep Breathing', detail: '5 min · Lower cortisol, aid protein synthesis and recovery', xp: 15 },
+    ]
+  },
+  D: {
+    name: 'BACK, BICEPS + REAR DELTS', badge: '🔙 PULL', type: 'strength',
+    exercises: [
+      { name: 'Table Inverted Rows', detail: '5 sets × max reps · Feet elevated on chair for harder variation', xp: 40 },
+      { name: 'Doorframe Bicep Curl (towel)', detail: '4 sets × 12 reps · Loop towel around doorframe, lean back and curl', xp: 30 },
+      { name: 'Superman Hold + Pulse', detail: '4 sets × 12 reps · Hold top position, add small pulses for rear delt work', xp: 25 },
+      { name: 'Reverse Snow Angels', detail: '3 sets × 15 reps · Controlled movement, squeeze shoulder blades hard', xp: 25 },
+      { name: 'Face Pulls (towel + door)', detail: '3 sets × 15 reps · Pull ends of towel to face level, elbows high', xp: 30 },
+      { name: 'Lying Leg Raises', detail: '4 sets × 12 reps · Slow and controlled, lower back stays flat', xp: 25 },
+    ]
+  },
+  E: {
+    name: 'FULL BODY STRENGTH CIRCUIT', badge: '⚡ POWER', type: 'hiit',
+    exercises: [
+      { name: 'Explosive Push-Ups', detail: '4 sets × 8 reps · Push hard enough hands leave floor. Build power.', xp: 40 },
+      { name: 'Jump Squats', detail: '4 sets × 10 reps · Maximum height, land soft — builds leg power', xp: 35 },
+      { name: 'Tuck Jumps', detail: '3 sets × 8 reps · Drive knees to chest at top — rest 90s between sets', xp: 35 },
+      { name: 'Burpee to Push-Up', detail: '3 sets × 8 reps · Add a full push-up at the bottom of each burpee', xp: 40 },
+      { name: 'Pike Push-Up + Leg Raise', detail: '3 sets × 10 reps · Combine shoulder press with hanging leg raise', xp: 35 },
+    ]
+  },
+  REST: {
+    name: 'REST & GROW', badge: '💤 GROW', type: 'rest',
+    exercises: [
+      { name: 'Sleep 8–9 Hours', detail: 'Muscle growth happens almost entirely during sleep. This is not optional.', xp: 30 },
+      { name: 'Hit Calorie & Protein Target', detail: 'You need a surplus to grow. Undereating today = wasted training yesterday.', xp: 25 },
+      { name: 'Light Walk (optional)', detail: 'Improves nutrient delivery to muscles. Keep it under 30 min, very easy pace.', xp: 15 },
+      { name: 'Foam Roll Sore Areas', detail: 'Focus on quads, lats, chest — breaks up adhesions and speeds recovery', xp: 10 },
+    ]
+  }
+};
+
 const LEVELS = [
   { l:1, name:'ROOKIE',    min:0,     max:500   },
   { l:2, name:'CONTENDER', min:500,   max:1200  },
@@ -721,10 +797,10 @@ const ACHIEVEMENTS = [
   { id:'str3',   icon:'🔥', name:'On Fire',          desc:'3-day streak',                 check:s=>s.streak>=3 },
   { id:'str7',   icon:'⚡', name:'Electric',         desc:'7-day streak',                 check:s=>s.streak>=7 },
   { id:'str14',  icon:'🌩️', name:'Unstoppable',      desc:'14-day streak',                check:s=>s.streak>=14 },
-  { id:'kg1',    icon:'📉', name:'First Drop',       desc:'Lose your first 1kg',          check:s=>s.kgLost>=1 },
-  { id:'kg3',    icon:'💧', name:'Getting Lean',     desc:'Lose 3kg total',               check:s=>s.kgLost>=3 },
-  { id:'kg5',    icon:'🌗', name:'Halfway Hero',     desc:'Lose 5kg — halfway!',          check:s=>s.kgLost>=5 },
-  { id:'kg10',   icon:'🏆', name:'MISSION COMPLETE', desc:'Lost your goal weight.',       check:s=>s.kgLost>=10 },
+  { id:'kg1',    icon:'📉', name:'First Change',     desc:'Hit your first 1kg change',    check:s=>s.kgChanged>=1 },
+  { id:'kg3',    icon:'💧', name:'Making Progress',  desc:'3kg total change',             check:s=>s.kgChanged>=3 },
+  { id:'kg5',    icon:'🌗', name:'Halfway Hero',     desc:'Halfway to your goal!',        check:s=>s.kgChanged>=5 },
+  { id:'kgGoal', icon:'🏆', name:'MISSION COMPLETE', desc:'Reached your goal weight.',   check:s=>s.goalReached },
   { id:'xp1k',   icon:'💎', name:'XP Hunter',        desc:'Earn 1,000 XP',               check:s=>s.totalXp>=1000 },
   { id:'xp5k',   icon:'👑', name:'XP King',          desc:'Earn 5,000 XP',               check:s=>s.totalXp>=5000 },
   { id:'d20',    icon:'📅', name:'Consistent',       desc:'20 workout days done',         check:s=>s.daysDone>=20 },
@@ -741,102 +817,161 @@ function saveState() { try { localStorage.setItem('op10kg_v2', JSON.stringify(st
 let state = loadState();
 let currentWeek = Math.floor((state.activeDayIndex||0) / 7);
 
+function getMode() { return state.profile?.mode || 'lose'; }
+function getWorkouts() { return getMode() === 'gain' ? WORKOUTS_GAIN : WORKOUTS; }
+
 // ── ONBOARDING ────────────────────────────────────────────
 let obStep = 0;
-const OB_TOTAL = 6;
-const obSelections = { goal: null, activity: null };
-const OB_BTN_LABELS = ["LET'S GO", 'NEXT →', 'NEXT →', 'NEXT →', 'NEXT →', 'START MISSION 🚀'];
+const obSelections = { mode: null, goal: null, activity: null };
+// Slide ids in order — 3b is the amount slide after mode selection
+const OB_SLIDE_IDS = ['ob-slide-0','ob-slide-1','ob-slide-2','ob-slide-3','ob-slide-3b','ob-slide-4','ob-slide-5'];
+const OB_TOTAL = OB_SLIDE_IDS.length;
+const OB_BTN_LABELS = ["LET'S GO", 'NEXT →', 'NEXT →', 'NEXT →', 'NEXT →', 'NEXT →', 'START MISSION 🚀'];
 
 function obUpdateDots() {
   document.querySelectorAll('.ob-dot').forEach((d,i) => d.classList.toggle('active', i === obStep));
 }
 function obUpdateBtn() {
   const btn = document.getElementById('ob-next-btn');
-  if (btn) btn.textContent = OB_BTN_LABELS[obStep];
+  if(btn) btn.textContent = OB_BTN_LABELS[obStep];
   const skip = document.getElementById('ob-skip-btn');
-  if (skip) skip.style.display = obStep === 0 ? 'block' : 'none';
+  if(skip) skip.style.display = obStep === 0 ? 'block' : 'none';
 }
+
+function obPopulateAmountSlide() {
+  const isGain = obSelections.mode === 'gain';
+  document.getElementById('ob-3b-icon').textContent = isGain ? '💪' : '🔥';
+  document.getElementById('ob-3b-title').innerHTML = isGain ? 'HOW MUCH<br>TO GAIN?' : 'HOW MUCH<br>TO LOSE?';
+  document.getElementById('ob-3b-sub').textContent = isGain
+    ? 'Pick your muscle gain target. Clean bulks are slow and steady.'
+    : 'Pick your fat loss target. We will set the deficit and timeline.';
+  const opts = document.getElementById('ob-amount-opts');
+  if(isGain) {
+    opts.innerHTML = `
+      <button class="ob-opt" data-action="goal" data-val="3">+3kg<br><span style="font-size:10px;color:var(--muted)">~12 weeks</span></button>
+      <button class="ob-opt" data-action="goal" data-val="5">+5kg<br><span style="font-size:10px;color:var(--muted)">~20 weeks</span></button>
+      <button class="ob-opt" data-action="goal" data-val="8">+8kg<br><span style="font-size:10px;color:var(--muted)">~32 weeks</span></button>
+      <button class="ob-opt" data-action="goal" data-val="10">+10kg<br><span style="font-size:10px;color:var(--muted)">~40 weeks</span></button>`;
+  } else {
+    opts.innerHTML = `
+      <button class="ob-opt" data-action="goal" data-val="5">−5kg<br><span style="font-size:10px;color:var(--muted)">~6 weeks</span></button>
+      <button class="ob-opt" data-action="goal" data-val="8">−8kg<br><span style="font-size:10px;color:var(--muted)">~9 weeks</span></button>
+      <button class="ob-opt" data-action="goal" data-val="10">−10kg<br><span style="font-size:10px;color:var(--muted)">~10 weeks</span></button>
+      <button class="ob-opt" data-action="goal" data-val="15">−15kg<br><span style="font-size:10px;color:var(--muted)">~15 weeks</span></button>`;
+  }
+  // Re-attach listeners to new buttons
+  opts.querySelectorAll('.ob-opt').forEach(btn => {
+    btn.addEventListener('click', function() { selectOpt(this.dataset.action, this.dataset.val, this); });
+  });
+}
+
 function obValidate() {
-  if (obStep === 1) {
+  const slideId = OB_SLIDE_IDS[obStep];
+  if(slideId === 'ob-slide-1') {
     const n = document.getElementById('ob-name').value.trim();
-    if (!n) { document.getElementById('ob-err-1').textContent = 'Please enter your name'; return false; }
-    document.getElementById('ob-err-1').textContent = '';
+    if(!n) { document.getElementById('ob-err-1').textContent='Please enter your name'; return false; }
+    document.getElementById('ob-err-1').textContent='';
   }
-  if (obStep === 2) {
-    const age = parseInt(document.getElementById('ob-age').value);
-    const w   = parseFloat(document.getElementById('ob-weight').value);
-    const h   = parseFloat(document.getElementById('ob-height').value);
-    if (!age||age<16||age>80) { document.getElementById('ob-err-2').textContent='Enter a valid age (16–80)'; return false; }
-    if (!w||w<40||w>300)      { document.getElementById('ob-err-2').textContent='Enter a valid weight (40–300kg)'; return false; }
-    if (!h||h<100||h>250)     { document.getElementById('ob-err-2').textContent='Enter a valid height (100–250cm)'; return false; }
-    document.getElementById('ob-err-2').textContent = '';
+  if(slideId === 'ob-slide-2') {
+    const age=parseInt(document.getElementById('ob-age').value);
+    const w=parseFloat(document.getElementById('ob-weight').value);
+    const h=parseFloat(document.getElementById('ob-height').value);
+    if(!age||age<16||age>80){ document.getElementById('ob-err-2').textContent='Enter a valid age (16–80)'; return false; }
+    if(!w||w<40||w>300){ document.getElementById('ob-err-2').textContent='Enter a valid weight (40–300kg)'; return false; }
+    if(!h||h<100||h>250){ document.getElementById('ob-err-2').textContent='Enter a valid height (100–250cm)'; return false; }
+    document.getElementById('ob-err-2').textContent='';
   }
-  if (obStep === 3 && !obSelections.goal)     { document.getElementById('ob-err-3').textContent='Please pick a goal'; return false; }
-  if (obStep === 4 && !obSelections.activity) { document.getElementById('ob-err-4').textContent='Please pick your activity level'; return false; }
+  if(slideId === 'ob-slide-3' && !obSelections.mode){ document.getElementById('ob-err-3').textContent='Please pick a goal'; return false; }
+  if(slideId === 'ob-slide-3b' && !obSelections.goal){ document.getElementById('ob-err-3b').textContent='Please pick an amount'; return false; }
+  if(slideId === 'ob-slide-4' && !obSelections.activity){ document.getElementById('ob-err-4').textContent='Please pick your activity level'; return false; }
   return true;
 }
+
 function obBuildSummary() {
-  const age     = parseInt(document.getElementById('ob-age').value);
-  const w       = parseFloat(document.getElementById('ob-weight').value);
-  const h       = parseFloat(document.getElementById('ob-height').value);
-  const goalKg  = parseFloat(obSelections.goal);
-  const actMult = parseFloat(obSelections.activity);
-  const bmr     = 10*w + 6.25*h - 5*age + 5;
-  const tdee    = Math.round(bmr * actMult) + Math.round(5*250/7);
-  const calories = Math.max(1200, tdee - 700);
-  const leanMass = w * 0.733;
-  const protein  = Math.round(leanMass * 2.5);
-  const goalWeight = +(w - goalKg).toFixed(1);
-  const weeks = Math.round(goalKg / (700*7/7700));
-  const name = document.getElementById('ob-name').value.trim();
+  const age=parseInt(document.getElementById('ob-age').value);
+  const w=parseFloat(document.getElementById('ob-weight').value);
+  const h=parseFloat(document.getElementById('ob-height').value);
+  const goalKg=parseFloat(obSelections.goal);
+  const actMult=parseFloat(obSelections.activity);
+  const mode=obSelections.mode;
+  const isGain=mode==='gain';
 
-  document.getElementById('os-cal').textContent    = calories.toLocaleString() + ' kcal';
-  document.getElementById('os-prot').textContent   = protein + 'g / day';
-  document.getElementById('os-deficit').textContent= '~' + (+(700*7/7700).toFixed(1)) + 'kg / week';
-  document.getElementById('os-goal').textContent   = goalWeight + 'kg';
-  document.getElementById('os-weeks').textContent  = '~' + weeks + ' weeks';
-  document.getElementById('ob-summary-sub').textContent = `You got this, ${name}. Here is your custom plan.`;
+  const bmr=10*w+6.25*h-5*age+5;
+  const tdee=Math.round(bmr*actMult)+Math.round(5*250/7);
 
-  state.profile = { name, age, startWeight: w, height: h, goalKg, actMult, calories, protein, goalWeight, weeks };
+  let calories, weeklyChange, weeks, goalWeight;
+  if(isGain){
+    // Clean bulk: +300 kcal surplus — slow, lean gains (~0.25kg/week muscle)
+    calories=tdee+300;
+    weeklyChange='+~0.25kg / week';
+    weeks=Math.round(goalKg/0.25);
+    goalWeight=+(w+goalKg).toFixed(1);
+  } else {
+    // Fat loss: -700 kcal deficit
+    calories=Math.max(1200,tdee-700);
+    weeklyChange='−~0.9kg / week';
+    weeks=Math.round(goalKg/(700*7/7700));
+    goalWeight=+(w-goalKg).toFixed(1);
+  }
+
+  const leanMass=w*0.733;
+  // Gain mode needs even more protein for muscle protein synthesis
+  const protein=isGain?Math.round(leanMass*3):Math.round(leanMass*2.5);
+  const name=document.getElementById('ob-name').value.trim();
+
+  document.getElementById('os-cal').textContent=calories.toLocaleString()+' kcal';
+  document.getElementById('os-prot').textContent=protein+'g / day';
+  document.getElementById('os-deficit').textContent=weeklyChange;
+  document.getElementById('os-goal').textContent=goalWeight+'kg';
+  document.getElementById('os-weeks').textContent='~'+weeks+' weeks';
+  document.getElementById('ob-summary-sub').textContent=`You got this, ${name}. Here is your custom plan.`;
+  const changeLabel=document.getElementById('os-change-label');
+  if(changeLabel) changeLabel.textContent=isGain?'Weekly gain':'Weekly deficit';
+
+  state.profile={name,age,startWeight:w,height:h,goalKg,actMult,calories,protein,goalWeight,weeks,mode};
   saveState();
 }
+
 function selectOpt(type, val, el) {
-  obSelections[type] = val;
-  el.closest('.ob-options').querySelectorAll('.ob-opt').forEach(b => b.classList.remove('selected','selected-green'));
+  obSelections[type]=val;
+  el.closest('.ob-options').querySelectorAll('.ob-opt').forEach(b=>b.classList.remove('selected','selected-green'));
   el.classList.add('selected');
+  // When mode is selected, immediately populate the amount slide
+  if(type==='mode') obPopulateAmountSlide();
 }
+
 function obNext() {
-  if (!obValidate()) return;
-  if (obStep === 4) obBuildSummary();
-  if (obStep === OB_TOTAL - 1) { obFinish(); return; }
-  const cur = document.getElementById('ob-slide-' + obStep);
+  if(!obValidate()) return;
+  if(obStep===OB_TOTAL-2) obBuildSummary();
+  if(obStep===OB_TOTAL-1){ obFinish(); return; }
+  const curId=OB_SLIDE_IDS[obStep];
+  const cur=document.getElementById(curId);
   cur.classList.add('exit');
-  setTimeout(() => cur.classList.remove('active','exit'), 400);
+  setTimeout(()=>cur.classList.remove('active','exit'),400);
   obStep++;
-  const next = document.getElementById('ob-slide-' + obStep);
-  next.style.transform = 'translateX(60px)';
+  const nextId=OB_SLIDE_IDS[obStep];
+  const next=document.getElementById(nextId);
+  next.style.transform='translateX(60px)';
   next.classList.add('active');
-  requestAnimationFrame(() => { requestAnimationFrame(() => { next.style.transform = ''; }); });
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ next.style.transform=''; }));
   obUpdateDots(); obUpdateBtn();
-  setTimeout(() => { const inp = next.querySelector('.ob-input'); if(inp) inp.focus(); }, 450);
+  setTimeout(()=>{ const inp=next.querySelector('.ob-input'); if(inp) inp.focus(); },450);
 }
+
 function obSkip() {
-  state.profile = { name:'Athlete', age:28, startWeight:82.9, height:170, goalKg:10, actMult:1.25, calories:1750, protein:150, goalWeight:72.9, weeks:10 };
-  saveState();
-  obFinish();
+  state.profile={name:'Athlete',age:28,startWeight:82.9,height:170,goalKg:10,actMult:1.25,calories:1750,protein:150,goalWeight:72.9,weeks:10,mode:'lose'};
+  saveState(); obFinish();
 }
 function obFinish() {
   applyProfile();
   document.getElementById('onboarding').classList.add('hidden');
-  document.getElementById('main-app').style.display = '';
-  state.onboarded = true;
-  saveState();
-  init();
+  document.getElementById('main-app').style.display='';
+  state.onboarded=true; saveState(); init();
 }
 
 // ── UI HELPERS ────────────────────────────────────────────
 function switchTab(name) {
-  document.querySelectorAll('.tab').forEach((t,i)=>{ t.classList.toggle('active',['today','nutrition','plan','progress','achievements'][i]===name); });
+  document.querySelectorAll('[data-tab]').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.getElementById('panel-'+name).classList.add('active');
   if(name==='achievements') renderAchievements();
@@ -845,8 +980,7 @@ let toastTimer;
 function showToast(msg) {
   const t=document.getElementById('toast');
   t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
 }
 function showXpPopup(amount, el) {
   const p=document.getElementById('xp-popup');
@@ -858,7 +992,7 @@ function showXpPopup(amount, el) {
 }
 
 // ── XP & LEVELS ──────────────────────────────────────────
-function getLvl(xp) { for(let i=LEVELS.length-1;i>=0;i--){ if(xp>=LEVELS[i].min) return LEVELS[i]; } return LEVELS[0]; }
+function getLvl(xp){ for(let i=LEVELS.length-1;i>=0;i--){ if(xp>=LEVELS[i].min) return LEVELS[i]; } return LEVELS[0]; }
 function updateXpBar() {
   const lvl=getLvl(state.totalXp);
   const next=LEVELS.find(l=>l.l===lvl.l+1);
@@ -885,19 +1019,21 @@ function renderDaysGrid() {
     const c=document.createElement('div');
     c.className='day-card'+(done?' completed':'')+(rest?' rest-day':'')+(active?' active-day':'');
     c.innerHTML=`<div class="day-name">${DAY_NAMES[d]}</div><div class="day-num">${gi+1}</div><div class="day-type">${rest?'REST':wt}</div><div class="day-check">${done?'✅':(rest?'😴':'○')}</div>`;
-    c.addEventListener('click', () => { state.activeDayIndex=gi; saveState(); currentWeek=Math.floor(gi/7); renderDaysGrid(); renderTodayCard(); });
+    c.addEventListener('click',()=>{ state.activeDayIndex=gi; saveState(); currentWeek=Math.floor(gi/7); renderDaysGrid(); renderTodayCard(); });
     grid.appendChild(c);
   }
 }
+function changeWeek(delta){ currentWeek=Math.max(0,Math.min(9,currentWeek+delta)); renderDaysGrid(); }
 
 // ── TODAY CARD ────────────────────────────────────────────
 function renderTodayCard() {
   const gi=state.activeDayIndex;
   const key='d'+gi;
   const wk=SCHEDULE[gi%SCHEDULE.length];
-  const workout=WORKOUTS[wk];
+  const workouts=getWorkouts();
+  const workout=workouts[wk];
   const ds=state.completed[key]||{exs:{},done:false};
-  const badgeClass=workout.type==='cardio'||workout.type==='hiit'?'cardio':workout.type==='rest'?'rest':'';
+  const badgeClass=workout.type==='cardio'?'cardio':workout.type==='hiit'?'cardio':workout.type==='rest'?'rest':'';
   const exHtml=workout.exercises.map((ex,i)=>{
     const chk=ds.exs[i];
     return `<div class="exercise-item"><div class="ex-check${chk?' done':''}" data-exidx="${i}" id="ec${i}">${chk?'✓':''}</div><div class="ex-info"><div class="ex-name">${ex.name}</div><div class="ex-detail">${ex.detail}</div></div><div class="ex-xp">+${ex.xp} XP</div></div>`;
@@ -911,62 +1047,46 @@ function renderTodayCard() {
       <div class="exercise-list">${exHtml}</div>
       <button class="complete-btn" id="complete-day-btn" ${ds.done?'disabled':''}>${ds.done?'✅ DAY COMPLETED':'COMPLETE DAY'}</button>
     </div>`;
-
-  // Attach exercise toggle listeners
-  document.querySelectorAll('.ex-check').forEach(el => {
-    el.addEventListener('click', () => toggleEx(parseInt(el.dataset.exidx)));
+  document.querySelectorAll('.ex-check').forEach(el=>{
+    el.addEventListener('click',()=>toggleEx(parseInt(el.dataset.exidx)));
   });
-  const completeBtn = document.getElementById('complete-day-btn');
-  if (completeBtn && !ds.done) completeBtn.addEventListener('click', completeDay);
+  const cb=document.getElementById('complete-day-btn');
+  if(cb&&!ds.done) cb.addEventListener('click',completeDay);
 }
 
 function toggleEx(i) {
-  const gi=state.activeDayIndex;
-  const key='d'+gi;
+  const gi=state.activeDayIndex; const key='d'+gi;
   if(!state.completed[key]) state.completed[key]={exs:{},done:false};
   if(state.completed[key].done) return;
   const wk=SCHEDULE[gi%SCHEDULE.length];
-  const ex=WORKOUTS[wk].exercises[i];
+  const ex=getWorkouts()[wk].exercises[i];
   const was=state.completed[key].exs[i];
   const el=document.getElementById('ec'+i);
   if(!was){
-    state.completed[key].exs[i]=true;
-    state.totalXp+=ex.xp;
+    state.completed[key].exs[i]=true; state.totalXp+=ex.xp;
     el.classList.add('done'); el.textContent='✓';
     showXpPopup(ex.xp,el); updateXpBar();
   } else {
-    state.completed[key].exs[i]=false;
-    state.totalXp=Math.max(0,state.totalXp-ex.xp);
-    el.classList.remove('done'); el.textContent='';
-    updateXpBar();
+    state.completed[key].exs[i]=false; state.totalXp=Math.max(0,state.totalXp-ex.xp);
+    el.classList.remove('done'); el.textContent=''; updateXpBar();
   }
   saveState();
 }
 
 function completeDay() {
-  const gi=state.activeDayIndex;
-  const key='d'+gi;
+  const gi=state.activeDayIndex; const key='d'+gi;
   if(!state.completed[key]) state.completed[key]={exs:{},done:false};
   if(state.completed[key].done) return;
-  state.completed[key].done=true;
-  state.daysDone++;
-  if(state.lastDate){
-    const diff=(new Date()-new Date(state.lastDate))/(1000*60*60*24);
-    state.streak=diff<2?state.streak+1:1;
-  } else { state.streak=1; }
+  state.completed[key].done=true; state.daysDone++;
+  if(state.lastDate){ const diff=(new Date()-new Date(state.lastDate))/(1000*60*60*24); state.streak=diff<2?state.streak+1:1; } else { state.streak=1; }
   state.lastDate=new Date().toISOString();
   const wk=SCHEDULE[gi%SCHEDULE.length];
-  const allDone=WORKOUTS[wk].exercises.every((_,i)=>state.completed[key].exs[i]);
+  const allDone=getWorkouts()[wk].exercises.every((_,i)=>state.completed[key].exs[i]);
   const bonus=allDone?120:60;
   state.totalXp+=bonus;
   saveState(); updateXpBar(); updateHeaderStats(); checkAchievements();
   renderDaysGrid(); renderTodayCard();
   showToast(`🔥 Day ${gi+1} done! +${bonus} bonus XP`);
-}
-
-function changeWeek(delta) {
-  currentWeek=Math.max(0,Math.min(9,currentWeek+delta));
-  renderDaysGrid();
 }
 
 // ── WEIGHT ────────────────────────────────────────────────
@@ -979,40 +1099,48 @@ function logWeight() {
   showToast(`⚖️ ${v}kg logged!`);
   document.getElementById('weight-input').value='';
 }
-
 function renderWeightHistory() {
   const el=document.getElementById('weight-history');
   if(!state.weightLog.length){ el.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:14px 0">No entries yet.</div>'; return; }
   el.innerHTML=state.weightLog.slice(0,12).map((e,i)=>{
     const prev=state.weightLog[i+1];
     const delta=prev?(e.w-prev.w):null;
-    const dh=delta!==null?`<span class="we-delta ${delta<0?'down':'up'}">${delta<0?'▼':'▲'} ${Math.abs(delta).toFixed(1)}kg</span>`:'';
+    const isGain=getMode()==='gain';
+    const good=isGain?(delta>0):(delta<0);
+    const dh=delta!==null?`<span class="we-delta ${good?'down':'up'}">${delta<0?'▼':'▲'} ${Math.abs(delta).toFixed(1)}kg</span>`:'';
     const d=new Date(e.date);
     return `<div class="weight-entry"><span class="we-date">${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}</span><span class="we-val">${e.w}kg</span>${dh}</div>`;
   }).join('');
 }
-
 function updateProgressBar() {
   if(!state.weightLog.length) return;
-  const p=state.profile||{};
-  const startW=p.startWeight||82.9;
-  const goalW=p.goalWeight||72.9;
-  const goalKg=p.goalKg||10;
+  const p=state.profile||{}; const isGain=getMode()==='gain';
+  const startW=p.startWeight||82.9; const goalKg=p.goalKg||10;
   const cur=state.weightLog[0].w;
-  const lost=Math.max(0,startW-cur);
-  const pct=Math.min(100,(lost/goalKg)*100);
+  const changed=isGain?Math.max(0,cur-startW):Math.max(0,startW-cur);
+  const pct=Math.min(100,(changed/goalKg)*100);
   document.getElementById('goal-bar').style.width=pct+'%';
   document.getElementById('progress-pct-label').textContent=Math.round(pct)+'% complete';
-  document.getElementById('progress-note').textContent=lost>0?`You have lost ${lost.toFixed(1)}kg — ${(goalKg-lost).toFixed(1)}kg to go. Keep it up!`:`At starting weight. Every day in deficit counts.`;
+  const remain=(goalKg-changed).toFixed(1);
+  document.getElementById('progress-note').textContent=changed>0
+    ?`You have ${isGain?'gained':'lost'} ${changed.toFixed(1)}kg — ${remain}kg to go. Keep it up!`
+    :`At starting weight. Every day on plan counts.`;
+  // Update progress bar labels
+  const labels=document.querySelectorAll('.progress-bar-label span');
+  if(labels[0]) labels[0].innerHTML=`${startW}kg <span style="color:var(--muted)">start</span>`;
+  if(labels[2]) labels[2].innerHTML=`${p.goalWeight||72.9}kg <span style="color:var(--accent)">goal</span>`;
 }
-
 function updateHeaderStats() {
   document.getElementById('stat-days-done').textContent=state.daysDone;
   document.getElementById('stat-streak').textContent=state.streak+'🔥';
   document.getElementById('stat-xp-total').textContent=state.totalXp.toLocaleString();
-  const sw=state.profile?.startWeight||82.9;
-  const lost=state.weightLog.length?Math.max(0,sw-state.weightLog[0].w):0;
-  document.getElementById('stat-lost').textContent=lost.toFixed(1)+'kg';
+  const p=state.profile||{}; const isGain=getMode()==='gain';
+  const sw=p.startWeight||82.9;
+  const cur=state.weightLog.length?state.weightLog[0].w:sw;
+  const changed=isGain?Math.max(0,cur-sw):Math.max(0,sw-cur);
+  const lostEl=document.getElementById('stat-lost');
+  if(lostEl){ lostEl.textContent=changed.toFixed(1)+'kg'; }
+  const lostLabel=document.querySelector('.hstat-label:nth-of-type(3)');
   const dp=Math.min(100,(state.daysDone/70)*100);
   const db=document.getElementById('days-bar'); if(db) db.style.width=dp+'%';
   const dl=document.getElementById('days-pct-label'); if(dl) dl.textContent=`${state.daysDone} / 70 days`;
@@ -1020,9 +1148,12 @@ function updateHeaderStats() {
 
 // ── ACHIEVEMENTS ──────────────────────────────────────────
 function checkAchievements() {
-  const sw=state.profile?.startWeight||82.9;
-  const lost=state.weightLog.length?Math.max(0,sw-state.weightLog[0].w):0;
-  const s={daysDone:state.daysDone,streak:state.streak,kgLost:lost,totalXp:state.totalXp};
+  const p=state.profile||{}; const isGain=getMode()==='gain';
+  const sw=p.startWeight||82.9; const goalKg=p.goalKg||10;
+  const cur=state.weightLog.length?state.weightLog[0].w:sw;
+  const changed=isGain?Math.max(0,cur-sw):Math.max(0,sw-cur);
+  const goalReached=changed>=goalKg;
+  const s={daysDone:state.daysDone,streak:state.streak,kgChanged:changed,totalXp:state.totalXp,goalReached};
   let n=0;
   ACHIEVEMENTS.forEach(a=>{
     if(!state.achievements.includes(a.id)&&a.check(s)){
@@ -1033,8 +1164,7 @@ function checkAchievements() {
   if(n){ saveState(); renderAchievements(); }
 }
 function renderAchievements() {
-  const g=document.getElementById('achievements-grid');
-  if(!g) return;
+  const g=document.getElementById('achievements-grid'); if(!g) return;
   g.innerHTML=ACHIEVEMENTS.map(a=>{
     const u=state.achievements.includes(a.id);
     return `<div class="achievement${u?' unlocked':''}"><div class="achievement-icon">${a.icon}</div><div class="achievement-name">${a.name}</div><div class="achievement-desc">${a.desc}</div></div>`;
@@ -1044,16 +1174,140 @@ function renderAchievements() {
 // ── APPLY PROFILE ─────────────────────────────────────────
 function applyProfile() {
   const p=state.profile; if(!p) return;
+  const isGain=p.mode==='gain';
+
+  // Header
+  const modeLabel=isGain?'OPERATION: +MUSCLE':'OPERATION: −FAT';
   const ey=document.querySelector('.header-eyebrow');
   if(ey) ey.textContent=`▸ MISSION ACTIVE · ${p.weeks} WEEKS · START: ${p.startWeight}KG`;
+  const h1=document.querySelector('.header h1');
+  if(h1) h1.innerHTML=isGain?'OPERATION<br>+MUSCLE':'OPERATION<br>−'+p.goalKg+'KG';
   const su=document.querySelector('.header-sub');
   if(su) su.textContent=`${p.name} · ${p.age}yo · ${p.height}cm · ${p.startWeight}kg → ${p.goalWeight}kg`;
+
+  // Stat label
+  const statLost=document.getElementById('stat-lost');
+  const statLabel=statLost?.closest('.hstat')?.querySelector('.hstat-label');
+  if(statLabel) statLabel.textContent=isGain?'Gained':'Lost';
+
+  // Macros
+  const carbs=isGain?Math.round((p.calories*0.45)/4):140;
+  const fat=isGain?Math.round((p.calories*0.25)/9):60;
+  const calEl=document.getElementById('dyn-cal'); if(calEl) calEl.textContent=p.calories.toLocaleString();
+  const calSub=document.getElementById('dyn-cal-sub'); if(calSub) calSub.textContent=isGain?'kcal target (+300 surplus)':'kcal target (−700 deficit)';
+  const protEl=document.getElementById('dyn-prot'); if(protEl) protEl.textContent=p.protein+'g';
+  const carbEl=document.getElementById('dyn-carb'); if(carbEl) carbEl.textContent=carbs+'g';
+  const carbSub=document.getElementById('dyn-carb-sub'); if(carbSub) carbSub.textContent=isGain?'primary energy + muscle glycogen':'fuel for workouts';
+  const fatEl=document.getElementById('dyn-fat'); if(fatEl) fatEl.textContent=fat+'g';
+
+  // Macro cards also update via applyProfile
   const mv=document.querySelectorAll('.macro-val');
   if(mv[0]) mv[0].textContent=p.calories.toLocaleString();
   if(mv[1]) mv[1].textContent=p.protein+'g';
-  const labels=document.querySelectorAll('.progress-bar-label span');
-  if(labels[0]) labels[0].innerHTML=`${p.startWeight}kg <span style="color:var(--muted)">start</span>`;
-  if(labels[2]) labels[2].innerHTML=`${p.goalWeight}kg <span style="color:var(--accent)">goal</span>`;
+  if(mv[2]) mv[2].textContent=carbs+'g';
+  if(mv[3]) mv[3].textContent=fat+'g';
+
+  // Show/hide correct meal sections
+  const loseMeals=document.getElementById('meals-section-wrapper');
+  const gainMeals=document.getElementById('gain-meals-section');
+  if(loseMeals) loseMeals.style.display=isGain?'none':'block';
+  if(gainMeals){
+    gainMeals.style.display=isGain?'block':'none';
+    if(isGain) gainMeals.innerHTML=buildGainMeals(p);
+  }
+
+  // Nutrition rules title
+  const nt=document.getElementById('nutrition-rules-title');
+  if(nt) nt.textContent=isGain?'💪 KEY MUSCLE GAIN RULES':'⚠️ KEY FAT LOSS RULES';
+
+  // Nutrition rules content — replace dynamically
+  const rulesBlock=document.getElementById('nutrition-rules-block');
+  if(rulesBlock){
+    const rows=rulesBlock.querySelectorAll('.plan-row');
+    rows.forEach(r=>r.remove());
+    const rulesHtml=isGain?buildGainRules():buildLoseRules();
+    rulesBlock.insertAdjacentHTML('beforeend', rulesHtml);
+  }
+
+  // Plan numbers
+  const numRows=document.getElementById('plan-numbers-rows');
+  if(numRows) numRows.innerHTML=buildPlanNumbers(p, isGain);
+
+  // Milestones
+  const msRows=document.getElementById('milestones-rows');
+  if(msRows) msRows.innerHTML=buildMilestones(p, isGain);
+}
+
+function buildGainMeals(p) {
+  return `
+  <div class="meal-section">
+    <div class="section-title">🌅 <span>BREAKFAST</span> — pick one</div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Mass Oats Bowl</div><div class="meal-desc">100g oats + 1 scoop whey + 1 banana + 30g peanut butter + whole milk</div></div><span class="meal-effort effort-easy">⚡ 5 min</span></div><div class="meal-macros"><span class="mpill kcal">~750 kcal</span><span class="mpill p">~45g protein</span><span class="mpill">~85g carbs</span><span class="mpill">~22g fat</span></div></div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">4-Egg Scramble + Rice</div><div class="meal-desc">4 whole eggs scrambled with cheese + 150g microwaved rice + 2 slices wholegrain toast</div></div><span class="meal-effort effort-med">🍳 10 min</span></div><div class="meal-macros"><span class="mpill kcal">~700 kcal</span><span class="mpill p">~42g protein</span><span class="mpill">~65g carbs</span><span class="mpill">~24g fat</span></div></div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Greek Yoghurt + Granola</div><div class="meal-desc">400g full-fat Greek yoghurt + 80g granola + banana + honey drizzle</div></div><span class="meal-effort effort-easy">⚡ 2 min</span></div><div class="meal-macros"><span class="mpill kcal">~680 kcal</span><span class="mpill p">~35g protein</span><span class="mpill">~78g carbs</span><span class="mpill">~18g fat</span></div></div>
+  </div>
+  <div class="meal-section">
+    <div class="section-title">☀️ <span>LUNCH</span> — pick one</div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Chicken Rice Bowl</div><div class="meal-desc">250g chicken breast + 200g cooked rice + avocado + olive oil drizzle + salad</div></div><span class="meal-effort effort-med">🍳 15 min</span></div><div class="meal-macros"><span class="mpill kcal">~780 kcal</span><span class="mpill p">~65g protein</span><span class="mpill">~72g carbs</span><span class="mpill">~22g fat</span></div></div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Beef & Potato Bowl</div><div class="meal-desc">200g lean beef mince + 300g boiled potatoes + olive oil + mixed veg</div></div><span class="meal-effort effort-med">🍳 20 min</span></div><div class="meal-macros"><span class="mpill kcal">~820 kcal</span><span class="mpill p">~55g protein</span><span class="mpill">~80g carbs</span><span class="mpill">~24g fat</span></div></div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Restaurant — Calorie-Dense Order</div><div class="meal-desc">Pasta with meat sauce, or rice + protein + side. Ask for extra portion. No skipping carbs.</div></div><span class="meal-effort effort-easy">🍽️ Eat out</span></div><div class="meal-macros"><span class="mpill kcal">~700–900 kcal</span><span class="mpill p">~45–55g protein</span></div></div>
+  </div>
+  <div class="meal-section">
+    <div class="section-title">🌙 <span>DINNER</span> — pick one</div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Salmon + Sweet Potato</div><div class="meal-desc">220g salmon + 300g baked sweet potato + broccoli + olive oil</div></div><span class="meal-effort effort-med">🍳 20 min</span></div><div class="meal-macros"><span class="mpill kcal">~750 kcal</span><span class="mpill p">~52g protein</span><span class="mpill">~65g carbs</span><span class="mpill">~26g fat</span></div></div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Pasta Bolognese</div><div class="meal-desc">100g dry pasta + 200g lean beef mince + tomato sauce + parmesan</div></div><span class="meal-effort effort-med">🍳 20 min</span></div><div class="meal-macros"><span class="mpill kcal">~800 kcal</span><span class="mpill p">~55g protein</span><span class="mpill">~82g carbs</span><span class="mpill">~20g fat</span></div></div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Chicken Thigh Stir-Fry + Rice</div><div class="meal-desc">250g chicken thighs + frozen veg + soy sauce + sesame oil + 200g cooked rice</div></div><span class="meal-effort effort-med">🍳 15 min</span></div><div class="meal-macros"><span class="mpill kcal">~750 kcal</span><span class="mpill p">~58g protein</span><span class="mpill">~68g carbs</span><span class="mpill">~18g fat</span></div></div>
+  </div>
+  <div class="meal-section">
+    <div class="section-title">🎯 <span>SNACKS</span> — 1–2 required (hit your surplus)</div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Mass Shake</div><div class="meal-desc">1 scoop whey + 300ml whole milk + 1 banana + 1 tbsp peanut butter — blend</div></div><span class="meal-effort effort-easy">⚡ 2 min</span></div><div class="meal-macros"><span class="mpill kcal">~550 kcal</span><span class="mpill p">~38g protein</span></div></div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Rice Cakes + Peanut Butter</div><div class="meal-desc">4 rice cakes + 3 tbsp peanut butter + banana slices</div></div><span class="meal-effort effort-easy">⚡ 2 min</span></div><div class="meal-macros"><span class="mpill kcal">~450 kcal</span><span class="mpill p">~14g protein</span></div></div>
+    <div class="meal-card"><div class="meal-top"><div><div class="meal-name">Cottage Cheese + Fruit</div><div class="meal-desc">250g full-fat cottage cheese + 100g pineapple + honey — pre-bed protein</div></div><span class="meal-effort effort-easy">⚡ 2 min</span></div><div class="meal-macros"><span class="mpill kcal">~320 kcal</span><span class="mpill p">~30g protein</span></div></div>
+  </div>`;
+}
+
+function buildGainRules() {
+  return `
+  <div class="plan-row"><div class="plan-day-label">01</div><div><div class="plan-row-title">Hit your calorie surplus every day</div><div class="plan-row-detail">You cannot build muscle in a deficit. If you miss calories, you miss gains. Undereating is the #1 mistake in bulking.</div></div></div>
+  <div class="plan-row"><div class="plan-day-label">02</div><div><div class="plan-row-title">Eat protein every 3–4 hours</div><div class="plan-row-detail">Muscle protein synthesis peaks when protein is spread through the day. Don't front-load — distribute it across all meals.</div></div></div>
+  <div class="plan-row"><div class="plan-day-label">03</div><div><div class="plan-row-title">Carbs are your best friend now</div><div class="plan-row-detail">Carbs fuel your workouts and spike insulin which drives nutrients into muscle. Don't fear them. Eat more around training.</div></div></div>
+  <div class="plan-row"><div class="plan-day-label">04</div><div><div class="plan-row-title">Scale should go up ~0.25kg/week</div><div class="plan-row-detail">Faster than that and you're gaining too much fat. Slower and you're under-eating. Weigh daily and track the weekly average.</div></div></div>
+  <div class="plan-row"><div class="plan-day-label">05</div><div><div class="plan-row-title">Sleep 8–9 hours — non-negotiable</div><div class="plan-row-detail">Most muscle growth hormone is released during deep sleep. Cutting sleep cuts gains, full stop.</div></div></div>`;
+}
+
+function buildLoseRules() {
+  return `
+  <div class="plan-row"><div class="plan-day-label">01</div><div><div class="plan-row-title">Hit 150g protein every single day</div><div class="plan-row-detail">Non-negotiable. Protein protects muscle during fat loss. If you miss calories, miss carbs — never protein.</div></div></div>
+  <div class="plan-row"><div class="plan-day-label">02</div><div><div class="plan-row-title">Drink 3L+ water daily</div><div class="plan-row-detail">Kills fake hunger, improves performance, aids fat loss. Add electrolytes if feeling flat.</div></div></div>
+  <div class="plan-row"><div class="plan-day-label">03</div><div><div class="plan-row-title">Eating out: protein-first strategy</div><div class="plan-row-detail">Order highest-protein option. Avoid liquid calories — alcohol pauses fat loss completely.</div></div></div>
+  <div class="plan-row"><div class="plan-day-label">04</div><div><div class="plan-row-title">One free MEAL per week — not a free day</div><div class="plan-row-detail">One off-plan meal helps adherence. An entire off day can erase 3 days of deficit.</div></div></div>
+  <div class="plan-row"><div class="plan-day-label">05</div><div><div class="plan-row-title">Weigh yourself every morning</div><div class="plan-row-detail">After waking, after toilet, before eating. Use weekly average — daily swings are water weight.</div></div></div>`;
+}
+
+function buildPlanNumbers(p, isGain) {
+  return `
+  <div class="plan-row"><div class="plan-day-label" style="color:var(--gold)">BMR</div><div><div class="plan-row-title">~${Math.round(10*p.startWeight+6.25*p.height-5*p.age+5).toLocaleString()} kcal/day</div><div class="plan-row-detail">Calories your body burns at complete rest (Mifflin-St Jeor formula)</div></div></div>
+  <div class="plan-row"><div class="plan-day-label" style="color:var(--gold)">TDEE</div><div><div class="plan-row-title">~${Math.round((10*p.startWeight+6.25*p.height-5*p.age+5)*p.actMult+250*5/7).toLocaleString()} kcal/day</div><div class="plan-row-detail">Total burn including your activity level and 5x weekly workouts</div></div></div>
+  <div class="plan-row"><div class="plan-day-label" style="color:${isGain?'var(--accent)':'var(--accent2)'}">EAT</div><div><div class="plan-row-title">${p.calories.toLocaleString()} kcal/day target</div><div class="plan-row-detail">${isGain?'+300 kcal surplus — slow, lean muscle gain (~0.25kg/week)':'−700 kcal deficit — ~0.9–1kg fat lost per week'}</div></div></div>
+  <div class="plan-row"><div class="plan-day-label" style="color:var(--accent)">GOAL</div><div><div class="plan-row-title">${p.startWeight}kg → ${p.goalWeight}kg in ~${p.weeks} weeks</div><div class="plan-row-detail">${isGain?'Clean bulk — minimal fat gain, maximum muscle. Protein: '+p.protein+'g/day.':'Fat loss phase — protect lean mass of '+Math.round(p.startWeight*0.733)+'kg. Protein: '+p.protein+'g/day.'}</div></div></div>`;
+}
+
+function buildMilestones(p, isGain) {
+  if(isGain) {
+    return `
+    <div class="plan-row"><div class="plan-day-label">Wk 1</div><div><div class="plan-row-title">Complete all 5 workout days → +500 Bonus XP</div><div class="plan-row-detail">Consistency from day one sets the tone. Show up.</div></div></div>
+    <div class="plan-row"><div class="plan-day-label">Wk 2</div><div><div class="plan-row-title">First noticeable pump & performance gain</div><div class="plan-row-detail">Push-up reps increase. Muscles feel fuller. This is neuromuscular adaptation — the fast gains phase.</div></div></div>
+    <div class="plan-row"><div class="plan-day-label">Wk 4</div><div><div class="plan-row-title">+1kg on the scale — first real size gain</div><div class="plan-row-detail">Water, glycogen and early muscle. Clothes fit differently. Keep eating your surplus.</div></div></div>
+    <div class="plan-row"><div class="plan-day-label">Wk 8</div><div><div class="plan-row-title">Visibly more muscular — halfway mark</div><div class="plan-row-detail">Shoulders, chest and arms noticeably bigger. Strength is substantially up from week 1.</div></div></div>
+    <div class="plan-row"><div class="plan-day-label">Wk ${p.weeks}</div><div><div class="plan-row-title">MISSION COMPLETE — ${p.goalWeight}kg target</div><div class="plan-row-detail">Lean mass added. Stronger across every exercise. Foundation set for the next phase.</div></div></div>`;
+  } else {
+    return `
+    <div class="plan-row"><div class="plan-day-label">Wk 1</div><div><div class="plan-row-title">Complete all 5 workout days → +500 Bonus XP</div><div class="plan-row-detail">First week is the hardest. Just show up. The habit starts here.</div></div></div>
+    <div class="plan-row"><div class="plan-day-label">Wk 2</div><div><div class="plan-row-title">First 1kg lost on the scale</div><div class="plan-row-detail">Mostly water weight initially — still proof the plan is working.</div></div></div>
+    <div class="plan-row"><div class="plan-day-label">Wk 4</div><div><div class="plan-row-title">${Math.round(p.goalKg*0.3)}kg lost + aim for 10 full push-ups</div><div class="plan-row-detail">Body is adapting fast. Clothes feel looser. Energy improving.</div></div></div>
+    <div class="plan-row"><div class="plan-day-label">Wk ${Math.round(p.weeks/2)}</div><div><div class="plan-row-title">Halfway — ${Math.round(p.goalKg/2)}kg down</div><div class="plan-row-detail">Visibly leaner. This is where most people quit — don't.</div></div></div>
+    <div class="plan-row"><div class="plan-day-label">Wk ${p.weeks}</div><div><div class="plan-row-title">MISSION COMPLETE — ${p.goalWeight}kg target</div><div class="plan-row-detail">Measurably stronger, visibly leaner. The foundation is set for the next chapter.</div></div></div>`;
+  }
 }
 
 // ── INIT ──────────────────────────────────────────────────
@@ -1064,42 +1318,32 @@ function init() {
 }
 
 // ── EVENT LISTENERS ───────────────────────────────────────
-// Onboarding buttons
 document.getElementById('ob-next-btn').addEventListener('click', obNext);
 document.getElementById('ob-skip-btn').addEventListener('click', obSkip);
 
-// Option buttons (goal & activity)
 document.querySelectorAll('.ob-opt').forEach(btn => {
   btn.addEventListener('click', function() {
-    const type = this.dataset.action;
-    const val  = this.dataset.val;
-    if (!type || !val) return;
+    const type=this.dataset.action; const val=this.dataset.val;
+    if(!type||!val) return;
     selectOpt(type, val, this);
   });
 });
 
-// Tab buttons
-document.querySelectorAll('[data-tab]').forEach(btn => {
-  btn.addEventListener('click', function() { switchTab(this.dataset.tab); });
+document.querySelectorAll('[data-tab]').forEach(btn=>{
+  btn.addEventListener('click',function(){ switchTab(this.dataset.tab); });
 });
-
-// Week nav
-document.querySelectorAll('[data-week]').forEach(btn => {
-  btn.addEventListener('click', function() { changeWeek(parseInt(this.dataset.week)); });
+document.querySelectorAll('[data-week]').forEach(btn=>{
+  btn.addEventListener('click',function(){ changeWeek(parseInt(this.dataset.week)); });
 });
-
-// Weight log button
-const logBtn = document.getElementById('log-weight-btn');
-if(logBtn) logBtn.addEventListener('click', logWeight);
-
-// Weight input enter key
-const weightInput = document.getElementById('weight-input');
-if(weightInput) weightInput.addEventListener('keydown', e => { if(e.key==='Enter') logWeight(); });
+const logBtn=document.getElementById('log-weight-btn');
+if(logBtn) logBtn.addEventListener('click',logWeight);
+const wi=document.getElementById('weight-input');
+if(wi) wi.addEventListener('keydown',e=>{ if(e.key==='Enter') logWeight(); });
 
 // ── STARTUP ───────────────────────────────────────────────
-if (state.onboarded) {
+if(state.onboarded){
   document.getElementById('onboarding').classList.add('hidden');
-  document.getElementById('main-app').style.display = '';
+  document.getElementById('main-app').style.display='';
   init();
 } else {
   obUpdateBtn();
